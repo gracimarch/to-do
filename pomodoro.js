@@ -66,11 +66,11 @@ function updateUI() {
     }
 
     if (isRunning) {
-        DOM.toggleIcon.textContent = '⏸';
+        DOM.toggleIcon.innerHTML = '<i class="fa-solid fa-pause"></i>';
         DOM.toggleText.textContent = 'Pausar';
         DOM.btnReset.disabled = false;
     } else {
-        DOM.toggleIcon.textContent = '▶';
+        DOM.toggleIcon.innerHTML = '<i class="fa-solid fa-play"></i>';
         DOM.toggleText.textContent = 'Iniciar';
         const total = mode === 'focus' ? settings.focus * 60 : settings.break * 60;
         DOM.btnReset.disabled = timeLeft === total;

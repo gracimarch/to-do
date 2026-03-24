@@ -4,15 +4,18 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Iniciar sesión en EstudioPlan - Tu organizador de estudio personal.">
+    <meta name="description" content="Iniciar sesión en To Do - Tu organizador de estudio personal.">
     <meta name="theme-color" content="#4a7c6f">
-    <title>EstudioPlan · Iniciar sesión 📚</title>
+    <title>To Do · Iniciar sesión</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="variables.css">
     <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="login.css">
+    <script src="https://kit.fontawesome.com/cf1c17f284.js" crossorigin="anonymous"></script>
 </head>
 
 <body class="login-body">
@@ -21,22 +24,23 @@
         <div class="login-hero">
             <div class="login-hero-content">
                 <div class="login-hero-logo">
-                    <span class="login-hero-icon">📚</span>
-                    <span class="login-hero-title">EstudioPlan</span>
+                    <span class="login-hero-icon"><i class="fa-solid fa-book"></i></span>
+                    <span class="login-hero-title">To Do</span>
                 </div>
                 <h1 class="login-hero-heading">Organizá tu estudio de forma simple y efectiva</h1>
-                <p class="login-hero-sub">Planificá qué estudiar cada día, hacé seguimiento y mantenete motivada ✨</p>
+                <p class="login-hero-sub">Planificá qué estudiar cada día, hacé seguimiento y mantenete motivada <i
+                        class="fa-solid fa-wand-magic-sparkles"></i></p>
                 <div class="login-hero-features">
                     <div class="login-feature">
-                        <span class="login-feature-icon">✅</span>
+                        <span class="login-feature-icon"><i class="fa-solid fa-check"></i></span>
                         <span>Tareas con prioridad y fecha</span>
                     </div>
                     <div class="login-feature">
-                        <span class="login-feature-icon">📊</span>
+                        <span class="login-feature-icon"><i class="fa-solid fa-chart-simple"></i></span>
                         <span>Barra de progreso diaria</span>
                     </div>
                     <div class="login-feature">
-                        <span class="login-feature-icon">☁️</span>
+                        <span class="login-feature-icon"><i class="fa-solid fa-cloud"></i></span>
                         <span>Tus datos seguros en la nube</span>
                     </div>
                 </div>
@@ -53,11 +57,12 @@
             <div class="login-form-wrapper">
                 <div class="login-form-header">
                     <div class="login-mobile-logo">
-                        <span>📚</span>
-                        <span>EstudioPlan</span>
+                        <span><i class="fa-solid fa-book"></i></span>
+                        <span>To Do</span>
                     </div>
                     <h2 class="login-form-title" id="auth-title">Iniciar sesión</h2>
-                    <p class="login-form-sub" id="auth-subtitle">¡Qué bueno verte de nuevo! 🌸</p>
+                    <p class="login-form-sub" id="auth-subtitle">¡Qué bueno verte de nuevo! <i
+                            class="fa-solid fa-seedling"></i></p>
                 </div>
 
                 <form class="login-form" id="auth-form">
@@ -81,13 +86,13 @@
 
                     <div class="form-group" id="confirm-password-group" style="display: none;">
                         <label for="auth-confirm-password" class="form-label">Confirmar contraseña</label>
-                        <input type="password" id="auth-confirm-password" class="form-input"
-                            placeholder="••••••••" minlength="6" autocomplete="new-password">
+                        <input type="password" id="auth-confirm-password" class="form-input" placeholder="••••••••"
+                            minlength="6" autocomplete="new-password">
                     </div>
 
                     <!-- Error message -->
                     <div class="auth-error" id="auth-error" style="display: none;">
-                        <span class="auth-error-icon">⚠️</span>
+                        <span class="auth-error-icon"><i class="fa-solid fa-triangle-exclamation"></i></span>
                         <span class="auth-error-text" id="auth-error-text"></span>
                     </div>
 
@@ -163,7 +168,7 @@
 
             if (isLoginMode) {
                 authTitle.textContent = 'Iniciar sesión';
-                authSubtitle.textContent = '¡Qué bueno verte de nuevo! 🌸';
+                authSubtitle.innerHTML = '¡Qué bueno verte de nuevo! <i class="fa-solid fa-seedling"></i>';
                 authSubmitText.textContent = 'Iniciar sesión';
                 authToggleText.textContent = '¿No tenés cuenta?';
                 authToggleBtn.textContent = 'Crear cuenta';
@@ -173,7 +178,7 @@
                 authName.required = false;
             } else {
                 authTitle.textContent = 'Crear cuenta';
-                authSubtitle.textContent = 'Empezá a organizarte hoy 🚀';
+                authSubtitle.innerHTML = 'Empezá a organizarte hoy <i class="fa-solid fa-rocket"></i>';
                 authSubmitText.textContent = 'Crear cuenta';
                 authToggleText.textContent = '¿Ya tenés cuenta?';
                 authToggleBtn.textContent = 'Iniciar sesión';

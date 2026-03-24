@@ -1,0 +1,56 @@
+/* ===== DESIGN TOKENS ===== */
+:root {
+    /* Colores principales */
+    --primary: #4a7c6f;
+    --primary-light: #6aaa97;
+    --primary-lighter: #e8f5f0;
+    --primary-dark: #3a6259;
+
+    --accent: #5b8fb9;
+    --accent-light: #89b4d4;
+    --accent-lighter: #e3f0fa;
+
+    --success: #6ab07a;
+    --warning: #e8b84a;
+    --danger: #d96b6b;
+
+    /* Neutrales */
+    --bg: #f5f3ef;
+    --bg-card: #ffffff;
+    --bg-sidebar: #2c3e3a;
+    --bg-sidebar-hover: #3a524c;
+    --bg-sidebar-active: #4a7c6f;
+
+    --text: #2d3436;
+    --text-secondary: #636e72;
+    --text-muted: #a0a8ab;
+    --text-on-dark: #f0f0f0;
+    --text-on-primary: #ffffff;
+
+    /* Bordes y sombras */
+    --border: #e0ddd8;
+    --border-light: #eae7e2;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.1);
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.05);
+
+    /* Espaciado */
+    --radius-sm: 8px;
+    --radius-md: 12px;
+    --radius-lg: 16px;
+    --radius-xl: 24px;
+    --radius-full: 50px;
+
+    /* Tipografía */
+    --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-display: 'Outfit', 'Inter', sans-serif;
+
+    /* Layout */
+    --sidebar-width: 260px;
+    --topbar-height: 70px;
+
+    /* Transiciones */
+    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}

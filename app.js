@@ -32,10 +32,10 @@ const QUOTES = [
     '"Cada logro comienza con la decisión de intentarlo."',
     '"Estudiar no es llenar un vacío, es encender una llama." – William Butler Yeats',
     '"El único lugar donde el éxito viene antes que el trabajo es en el diccionario."',
-    '"Hoy es un gran día para aprender algo nuevo." ✨',
-    '"Cada página que estudies te acerca más a tus sueños." 🌟',
-    '"Cree en vos misma y todo será posible." 💪',
-    '"Los pequeños pasos también cuentan." 🌸',
+    '"Hoy es un gran día para aprender algo nuevo."',
+    '"Cada página que estudies te acerca más a tus sueños."',
+    '"Cree en vos misma y todo será posible."',
+    '"Los pequeños pasos también cuentan."',
 ];
 
 const PRIORITY_LABELS = {
@@ -102,6 +102,7 @@ let tasks = [];
 let currentView = 'today';
 let currentFilter = 'all';
 let taskToDelete = null;
+let calendarMethods = null;
 
 // Firebase references (set by auth.js via initApp)
 let db = null;
@@ -155,17 +156,17 @@ function isOverdue(dateStr) {
 function getGreeting(userName) {
     const hour = new Date().getHours();
     const name = userName || 'Usuario';
-    if (hour < 12) return `¡Buen día, ${name}! 🌸`;
-    if (hour < 18) return `¡Buenas tardes, ${name}! 🌻`;
-    return `¡Buenas noches, ${name}! 🌙`;
+    if (hour < 12) return `¡Buen día, ${name}!`;
+    if (hour < 18) return `¡Buenas tardes, ${name}!`;
+    return `¡Buenas noches, ${name}!`;
 }
 
 /** Get subtitle based on time */
 function getGreetingSub() {
     const hour = new Date().getHours();
-    if (hour < 12) return 'Empecemos el día con energía ✨';
-    if (hour < 18) return 'Seguí así, vas muy bien 💪';
-    return 'Un último esfuerzo antes de descansar 🌟';
+    if (hour < 12) return 'Empecemos el día con energía';
+    if (hour < 18) return 'Seguí así, vas muy bien';
+    return 'Un último esfuerzo antes de descansar';
 }
 
 // ===== FIRESTORE CRUD =====
@@ -187,7 +188,7 @@ async function loadTasksFromFirestore() {
         renderAll();
     } catch (error) {
         console.error('Error loading tasks:', error);
-        showToast('Error al cargar tareas', '❌');
+        showToast('Error al cargar tareas', '<i class="fa-solid fa-circle-xmark"></i>');
     }
 }
 
@@ -219,7 +220,7 @@ async function addTask(taskData) {
         renderAll();
     } catch (error) {
         console.error('Error adding task:', error);
-        showToast('Error al guardar tarea', '❌');
+        showToast('Error al guardar tarea', '<i class="fa-solid fa-circle-xmark"></i>');
     }
 }
 
@@ -242,7 +243,7 @@ async function updateTask(id, taskData) {
         renderAll();
     } catch (error) {
         console.error('Error updating task:', error);
-        showToast('Error al actualizar tarea', '❌');
+        showToast('Error al actualizar tarea', '<i class="fa-solid fa-circle-xmark"></i>');
     }
 }
 
@@ -256,7 +257,7 @@ async function deleteTask(id) {
         renderAll();
     } catch (error) {
         console.error('Error deleting task:', error);
-        showToast('Error al eliminar tarea', '❌');
+        showToast('Error al eliminar tarea', '<i class="fa-solid fa-circle-xmark"></i>');
     }
 }
 
@@ -275,7 +276,7 @@ async function toggleTask(id) {
         renderAll();
     } catch (error) {
         console.error('Error toggling task:', error);
-        showToast('Error al actualizar tarea', '❌');
+        showToast('Error al actualizar tarea', '<i class="fa-solid fa-circle-xmark"></i>');
     }
     return task;
 }
@@ -363,19 +364,19 @@ function renderTasks() {
 
         el.innerHTML = `
             <div class="task-checkbox" data-id="${task.id}" title="Marcar como ${task.completed ? 'pendiente' : 'completada'}">
-                ${task.completed ? '✓' : ''}
+                ${task.completed ? '<i class="fa-solid fa-check"></i>' : ''}
             </div>
             <div class="task-info">
                 <div class="task-title">${escapeHtml(task.title)}</div>
                 ${task.description ? `<div class="task-description">${escapeHtml(task.description)}</div>` : ''}
                 <div class="task-meta">
-                    <span class="task-date-badge ${dateBadgeClass}">📅 ${formatDate(task.date)}</span>
+                    <span class="task-date-badge ${dateBadgeClass}"><i class="fa-solid fa-calendar-day"></i> ${formatDate(task.date)}</span>
                     <span class="task-priority-badge ${task.priority}">${PRIORITY_LABELS[task.priority]}</span>
                 </div>
             </div>
             <div class="task-actions">
-                <button class="task-btn task-btn-edit" data-id="${task.id}" title="Editar">✏️</button>
-                <button class="task-btn task-btn-delete" data-id="${task.id}" title="Eliminar">🗑️</button>
+                <button class="task-btn task-btn-edit" data-id="${task.id}" title="Editar"><i class="fa-solid fa-pen"></i></button>
+                <button class="task-btn task-btn-delete" data-id="${task.id}" title="Eliminar"><i class="fa-solid fa-trash"></i></button>
             </div>
         `;
 
@@ -414,6 +415,7 @@ function updateStats() {
 function updatePageInfo() {
     const titles = {
         today: 'Hoy',
+        calendar: 'Calendario Mensual',
         tomorrow: 'Mañana',
         week: 'Esta semana',
         all: 'Todas las tareas',
@@ -423,6 +425,7 @@ function updatePageInfo() {
 
     const tasksTitles = {
         today: 'Tareas de hoy',
+        calendar: 'Calendario Mensual',
         tomorrow: 'Tareas de mañana',
         week: 'Tareas de la semana',
         all: 'Todas las tareas',
@@ -446,13 +449,13 @@ function updatePageInfo() {
 let currentUserName = 'Marti';
 
 function updateGreeting() {
-    DOM.greetingText.textContent = getGreeting(currentUserName);
-    DOM.greetingSub.textContent = getGreetingSub();
+    DOM.greetingText.innerHTML = getGreeting(currentUserName);
+    DOM.greetingSub.innerHTML = getGreetingSub();
 }
 
 function updateQuote() {
     const randomQuote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
-    DOM.motivationalQuote.querySelector('.quote-text').textContent = randomQuote;
+    DOM.motivationalQuote.querySelector('.quote-text').innerHTML = randomQuote;
 }
 
 function renderAll() {
@@ -460,6 +463,9 @@ function renderAll() {
     updatePageInfo();
     updateStats();
     renderTasks();
+    if (calendarMethods) {
+        calendarMethods.updateCalendarTasks(tasks);
+    }
 }
 
 // ===== MODAL HANDLING =====
@@ -507,7 +513,7 @@ function openDeleteModal(taskId) {
 
 // ===== TOAST =====
 
-function showToast(message, icon = '✅') {
+function showToast(message, icon = '<i class="fa-solid fa-check-circle"></i>') {
     const toast = document.createElement('div');
     toast.className = 'toast';
     toast.innerHTML = `<span class="toast-icon">${icon}</span> ${message}`;
@@ -534,6 +540,31 @@ function setView(view) {
     $$('.filter-pill').forEach((pill) => {
         pill.classList.toggle('active', pill.dataset.filter === 'all');
     });
+
+    const calendarSection = document.getElementById('calendar-section');
+    const cardsSection = document.getElementById('dashboard-cards');
+    const bottomGrid = document.querySelector('.dashboard-bottom-grid');
+
+    if (view === 'calendar') {
+        if (cardsSection) cardsSection.style.display = 'none';
+        if (bottomGrid) bottomGrid.style.display = 'none';
+        if (calendarSection) calendarSection.style.display = 'block';
+    } else {
+        if (cardsSection) cardsSection.style.display = 'grid';
+        if (bottomGrid) bottomGrid.style.display = 'grid';
+        if (calendarSection) calendarSection.style.display = 'none';
+    }
+
+    // Fix for ensuring correct grid display in desktop/mobile
+    if (view !== 'calendar') {
+        if (window.innerWidth > 768) {
+            if (bottomGrid) bottomGrid.style.display = 'grid';
+            if (cardsSection) cardsSection.style.display = 'grid';
+        } else {
+            if (bottomGrid) bottomGrid.style.display = 'flex';
+            if (cardsSection) cardsSection.style.display = 'flex';
+        }
+    }
 
     // Close sidebar on mobile
     closeSidebar();
@@ -589,7 +620,7 @@ function initEventListeners() {
             await deleteTask(taskToDelete);
             taskToDelete = null;
             hideModal(DOM.deleteModalOverlay);
-            showToast('Tarea eliminada', '🗑️');
+            showToast('Tarea eliminada', '<i class="fa-solid fa-trash"></i>');
         }
     });
 
@@ -608,10 +639,10 @@ function initEventListeners() {
 
         if (editId) {
             await updateTask(editId, data);
-            showToast('Tarea actualizada', '✏️');
+            showToast('Tarea actualizada', '<i class="fa-solid fa-pen"></i>');
         } else {
             await addTask(data);
-            showToast('¡Tarea agregada!', '🎉');
+            showToast('¡Tarea agregada!', '<i class="fa-regular fa-star"></i>');
         }
 
         hideModal(DOM.modalOverlay);
@@ -635,7 +666,7 @@ function initEventListeners() {
         if (checkbox) {
             const task = await toggleTask(checkbox.dataset.id);
             if (task && task.completed) {
-                showToast('¡Tarea completada! 🎉', '✅');
+                showToast('¡Tarea completada!', '<i class="fa-solid fa-check"></i>');
             }
         }
 
@@ -686,6 +717,23 @@ window.initApp = async function (firestore, userId, userName) {
 
     // Cargar tareas del usuario desde Firestore
     await loadTasksFromFirestore();
+
+    try {
+        const cal = await import('./calendar.js');
+        calendarMethods = cal;
+        cal.initCalendar(tasks, {
+            onTasksUpdated: renderAll,
+            onNeedsContextUpdate: {
+                openAddModal: (date) => {
+                    openAddModal();
+                    if (date) DOM.taskDateInput.value = date;
+                },
+                toggleTask: toggleTask
+            }
+        });
+    } catch (e) {
+        console.error("Error loading calendar: ", e);
+    }
 
     // Ocultar pantalla de carga global
     const globalLoader = document.getElementById('global-loader');

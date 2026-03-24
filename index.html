@@ -7,21 +7,23 @@
     <meta name="description"
         content="Organiza tus estudios de forma simple y efectiva. Planificá qué estudiar cada día, hacé seguimiento y mantenete motivada.">
     <meta name="theme-color" content="#4a7c6f">
-    <title>EstudioPlan · Tu organizador de estudio 📚</title>
+    <title>To Do · Tu organizador</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap"
         rel="stylesheet">
+    <link rel="stylesheet" href="variables.css">
     <link rel="stylesheet" href="styles.css">
-    
+    <script src="https://kit.fontawesome.com/cf1c17f284.js" crossorigin="anonymous"></script>
+
     <script>
         // TRACER FOR SILENT BUGS
-        window.onerror = function(msg, url, lineNo, columnNo, error) {
+        window.onerror = function (msg, url, lineNo, columnNo, error) {
             alert('JS Error: ' + msg + '\nEn: ' + url + ' (Línea ' + lineNo + ')');
             return false;
         };
-        window.addEventListener('unhandledrejection', function(event) {
+        window.addEventListener('unhandledrejection', function (event) {
             alert('Promesa rechazada: ' + (event.reason ? event.reason.message : event.reason));
         });
     </script>
@@ -38,27 +40,31 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
             <div class="logo">
-                <span class="logo-icon">📚</span>
-                <span class="logo-text">EstudioPlan</span>
+                <span class="logo-icon"><i class="fa-solid fa-book"></i></span>
+                <span class="logo-text">To Do</span>
             </div>
             <button class="sidebar-close" id="sidebar-close" aria-label="Cerrar menú">✕</button>
         </div>
 
         <nav class="sidebar-nav">
             <button class="nav-item active" data-view="today" id="nav-today">
-                <span class="nav-icon">🏠</span>
+                <span class="nav-icon"><i class="fa-solid fa-house"></i></span>
                 <span class="nav-label">Hoy</span>
             </button>
+            <button class="nav-item" data-view="calendar" id="nav-calendar">
+                <span class="nav-icon"><i class="fa-solid fa-calendar-day"></i></span>
+                <span class="nav-label">Calendario</span>
+            </button>
             <button class="nav-item" data-view="tomorrow" id="nav-tomorrow">
-                <span class="nav-icon">📅</span>
+                <span class="nav-icon"><i class="fa-solid fa-sun"></i></span>
                 <span class="nav-label">Mañana</span>
             </button>
             <button class="nav-item" data-view="week" id="nav-week">
-                <span class="nav-icon">📆</span>
+                <span class="nav-icon"><i class="fa-solid fa-calendar-week"></i></span>
                 <span class="nav-label">Esta semana</span>
             </button>
             <button class="nav-item" data-view="all" id="nav-all">
-                <span class="nav-icon">📋</span>
+                <span class="nav-icon"><i class="fa-solid fa-clipboard-list"></i></span>
                 <span class="nav-label">Todas</span>
             </button>
         </nav>
@@ -67,11 +73,11 @@
 
         <nav class="sidebar-nav">
             <button class="nav-item" data-view="completed" id="nav-completed">
-                <span class="nav-icon">✅</span>
+                <span class="nav-icon"><i class="fa-solid fa-check"></i></span>
                 <span class="nav-label">Completadas</span>
             </button>
             <button class="nav-item" data-view="pending" id="nav-pending">
-                <span class="nav-icon">⏳</span>
+                <span class="nav-icon"><i class="fa-solid fa-hourglass-start"></i></span>
                 <span class="nav-label">Pendientes</span>
             </button>
         </nav>
@@ -81,7 +87,7 @@
                 <p class="quote-text">"El éxito es la suma de pequeños esfuerzos repetidos día tras día."</p>
             </div>
             <button class="sidebar-logout" id="btn-logout" onclick="logoutUser()">
-                <span class="sidebar-logout-icon">🚪</span>
+                <span class="sidebar-logout-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
                 <span>Cerrar sesión</span>
             </button>
         </div>
@@ -104,7 +110,7 @@
                 <p class="page-date" id="page-date"></p>
             </div>
             <button class="btn-add-task" id="btn-add-task" aria-label="Agregar tarea">
-                <span class="btn-add-icon">+</span>
+                <span class="btn-add-icon"><i class="fa-solid fa-plus"></i></span>
                 <span class="btn-add-text">Nueva tarea</span>
             </button>
         </header>
@@ -113,10 +119,11 @@
         <section class="dashboard-cards" id="dashboard-cards">
             <div class="card card-greeting" id="card-greeting">
                 <div class="card-greeting-content">
-                    <h2 class="greeting-text" id="greeting-text">¡Buen día, Marti! 🌸</h2>
+                    <h2 class="greeting-text" id="greeting-text">¡Buen día, Marti! <i class="fa-solid fa-seedling"></i>
+                    </h2>
                     <p class="greeting-sub" id="greeting-sub">Vamos a organizarnos para hoy</p>
                 </div>
-                <div class="greeting-emoji">✨</div>
+                <div class="greeting-emoji"><i class="fa-solid fa-heart"></i></div>
             </div>
 
             <div class="card card-progress" id="card-progress">
@@ -156,7 +163,8 @@
                     <div class="tasks-filter-pills">
                         <button class="filter-pill active" data-filter="all" id="filter-all">Todas</button>
                         <button class="filter-pill" data-filter="pending" id="filter-pending">Pendientes</button>
-                        <button class="filter-pill" data-filter="completed" id="filter-completed-pill">Completadas</button>
+                        <button class="filter-pill" data-filter="completed"
+                            id="filter-completed-pill">Completadas</button>
                     </div>
                 </div>
 
@@ -165,7 +173,7 @@
                 </div>
 
                 <div class="empty-state" id="empty-state" style="display: none;">
-                    <div class="empty-icon">📝</div>
+                    <div class="empty-icon"><i class="fa-solid fa-clipboard"></i></div>
                     <h3 class="empty-title">No hay tareas aquí</h3>
                     <p class="empty-text">¡Agregá una nueva tarea para empezar a organizarte!</p>
                     <button class="btn-empty-add" id="btn-empty-add">+ Agregar tarea</button>
@@ -177,33 +185,37 @@
                 <div class="pomodoro-card mode-focus" id="pomodoro-card">
                     <div class="pomodoro-header">
                         <div class="pomodoro-title-group">
-                            <span class="pomodoro-header-icon">🍅</span>
+                            <span class="pomodoro-header-icon"><i class="fa-solid fa-stopwatch"></i></span>
                             <h3 class="pomodoro-title">Pomodoro</h3>
                         </div>
                         <div class="pomodoro-actions">
-                            <span class="pomodoro-counter" title="Ciclos completados">🍅 <span id="pomodoro-count">0</span></span>
-                            <button class="pomodoro-btn-settings" id="btn-pomodoro-settings" title="Configurar tiempos">⚙️</button>
+                            <span class="pomodoro-counter" title="Ciclos completados"><i
+                                    class="fa-solid fa-stopwatch"></i> <span id="pomodoro-count">0</span></span>
+                            <button class="pomodoro-btn-settings" id="btn-pomodoro-settings"
+                                title="Configurar tiempos"><i class="fa-solid fa-gear"></i></button>
                         </div>
                     </div>
-                    
+
                     <div class="pomodoro-body" id="pomodoro-body">
                         <div class="pomodoro-status" id="pomodoro-status">Modo enfoque</div>
-                        
+
                         <div class="pomodoro-timer-wrapper">
                             <svg class="pomodoro-ring" width="160" height="160" viewBox="0 0 160 160">
                                 <circle class="pomodoro-ring-bg" cx="80" cy="80" r="72"></circle>
-                                <circle class="pomodoro-ring-progress" id="pomodoro-progress" cx="80" cy="80" r="72"></circle>
+                                <circle class="pomodoro-ring-progress" id="pomodoro-progress" cx="80" cy="80" r="72">
+                                </circle>
                             </svg>
                             <div class="pomodoro-time" id="pomodoro-time">25:00</div>
                         </div>
-                        
+
                         <div class="pomodoro-controls">
                             <button class="btn-pomo main-action" id="btn-pomodoro-toggle">
-                                <span class="pomo-icon" id="pomo-toggle-icon">▶</span>
+                                <span class="pomo-icon" id="pomo-toggle-icon"><i class="fa-solid fa-play"></i></span>
                                 <span class="pomo-text" id="pomo-toggle-text">Iniciar</span>
                             </button>
-                            <button class="btn-pomo secondary-action" id="btn-pomodoro-reset" title="Reiniciar" disabled>
-                                <span class="pomo-icon">🔄</span>
+                            <button class="btn-pomo secondary-action" id="btn-pomodoro-reset" title="Reiniciar"
+                                disabled>
+                                <span class="pomo-icon"><i class="fa-solid fa-rotate-right"></i></span>
                             </button>
                         </div>
                     </div>
@@ -239,9 +251,9 @@
                     <div class="form-group">
                         <label for="task-priority" class="form-label">Prioridad</label>
                         <select id="task-priority" class="form-select">
-                            <option value="low">🟢 Baja</option>
-                            <option value="medium" selected>🟡 Media</option>
-                            <option value="high">🔴 Alta</option>
+                            <option value="low">Baja</option>
+                            <option value="medium" selected>Media</option>
+                            <option value="high">Alta</option>
                         </select>
                     </div>
                 </div>
@@ -273,18 +285,20 @@
     <div class="modal-overlay" id="pomodoro-modal-overlay">
         <div class="modal modal-small" role="dialog" aria-modal="true">
             <div class="modal-header" style="border-bottom: none; padding-bottom: 0;">
-                <h3 class="modal-title">Configurar Pomodoro ⚙️</h3>
+                <h3 class="modal-title">Configurar Pomodoro</h3>
                 <button type="button" class="modal-close" id="pomodoro-modal-close">&times;</button>
             </div>
             <form class="modal-form" id="pomodoro-form" style="padding-top: 10px;">
                 <div class="form-row">
                     <div class="form-group">
                         <label for="pomo-focus-input" class="form-label">Enfoque (min)</label>
-                        <input type="number" id="pomo-focus-input" class="form-input" min="1" max="120" value="25" required>
+                        <input type="number" id="pomo-focus-input" class="form-input" min="1" max="120" value="25"
+                            required>
                     </div>
                     <div class="form-group">
                         <label for="pomo-break-input" class="form-label">Descanso (min)</label>
-                        <input type="number" id="pomo-break-input" class="form-input" min="1" max="60" value="5" required>
+                        <input type="number" id="pomo-break-input" class="form-input" min="1" max="60" value="5"
+                            required>
                     </div>
                 </div>
                 <div class="form-actions" style="margin-top: 8px;">
