@@ -67,6 +67,10 @@
                 <span class="nav-icon"><i class="fa-solid fa-clipboard-list"></i></span>
                 <span class="nav-label">Todas</span>
             </button>
+            <button class="nav-item" data-view="notes" id="nav-notes">
+                <span class="nav-icon"><i class="fa-solid fa-note-sticky"></i></span>
+                <span class="nav-label">Notas</span>
+            </button>
         </nav>
 
         <div class="sidebar-divider"></div>
@@ -224,8 +228,33 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- Pinned Notes Dashboard Container -->
+                <div class="dashboard-pinned-notes" id="dashboard-pinned-notes" style="display: none;">
+                    <div class="pinned-notes-header">
+                        <i class="fa-solid fa-thumbtack"></i> Notas fijadas
+                    </div>
+                    <div class="pinned-notes-list" id="pinned-notes-list">
+                        <!-- Pinned notes will render here -->
+                    </div>
+                </div>
             </section>
         </div>
+
+        <!-- ===== NOTES SECTION ===== -->
+        <section class="notes-section" id="notes-section" style="display: none;">
+            <div class="notes-header">
+                <div>
+                    <h2 class="notes-title">Notas Rápidas</h2>
+                    <p class="notes-subtitle">Tu espacio libre para ideas, recordatorios y lo que necesites.</p>
+                </div>
+                <button class="btn btn-save" id="btn-add-note" style="padding: 10px 20px;"><i class="fa-solid fa-plus"></i> Nueva nota</button>
+            </div>
+            
+            <div class="notes-grid" id="notes-grid">
+                <!-- Notes will render here -->
+            </div>
+        </section>
     </main>
 
     <!-- ===== ADD/EDIT TASK MODAL ===== -->

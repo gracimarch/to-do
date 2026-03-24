@@ -660,19 +660,27 @@ function setView(view) {
     const calendarSection = document.getElementById('calendar-section');
     const cardsSection = document.getElementById('dashboard-cards');
     const bottomGrid = document.querySelector('.dashboard-bottom-grid');
+    const notesSection = document.getElementById('notes-section');
 
     if (view === 'calendar') {
         if (cardsSection) cardsSection.style.display = 'none';
         if (bottomGrid) bottomGrid.style.display = 'none';
+        if (notesSection) notesSection.style.display = 'none';
         if (calendarSection) calendarSection.style.display = 'block';
+    } else if (view === 'notes') {
+        if (cardsSection) cardsSection.style.display = 'none';
+        if (bottomGrid) bottomGrid.style.display = 'none';
+        if (calendarSection) calendarSection.style.display = 'none';
+        if (notesSection) notesSection.style.display = 'block';
     } else {
         if (cardsSection) cardsSection.style.display = 'grid';
         if (bottomGrid) bottomGrid.style.display = 'grid';
         if (calendarSection) calendarSection.style.display = 'none';
+        if (notesSection) notesSection.style.display = 'none';
     }
 
     // Fix for ensuring correct grid display in desktop/mobile
-    if (view !== 'calendar') {
+    if (view !== 'calendar' && view !== 'notes') {
         if (window.innerWidth > 768) {
             if (bottomGrid) bottomGrid.style.display = 'grid';
             if (cardsSection) cardsSection.style.display = 'grid';
@@ -887,6 +895,14 @@ window.initApp = async function (firestore, userId, userName, userEmail, userThe
         console.error("Error loading calendar: ", e);
     }
     
+    // Iniciar Módulo de Notas
+    try {
+        const notesObj = await import('./notes.js');
+        notesObj.initNotes(db, userId);
+    } catch (e) {
+        console.error("Error loading notes: ", e);
+    }
+    
     // Restaurar vista previa almacenada o usar 'today'
     const savedView = localStorage.getItem('todo-view') || 'today';
     setView(savedView);
@@ -908,6 +924,8 @@ window.clearApp = function () {
     currentUserId = null;
     db = null;
     currentUserEmail = '';
+    
+    import('./notes.js').then(n => n.clearNotes()).catch(e => {});
 };
 
 // Exponer applyTheme globalmente para auth.js

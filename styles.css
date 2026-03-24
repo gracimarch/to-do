@@ -213,21 +213,27 @@ textarea {
 body.theme-dark .top-bar {
     background: rgba(18, 21, 24, 0.85);
 }
+
 body.theme-blue .top-bar {
     background: rgba(240, 244, 248, 0.85);
 }
+
 body.theme-pink .top-bar {
     background: rgba(250, 245, 247, 0.85);
 }
+
 body.theme-beige .top-bar {
     background: rgba(248, 244, 238, 0.85);
 }
+
 body.theme-purple .top-bar {
     background: rgba(245, 242, 250, 0.85);
 }
+
 body.theme-coral .top-bar {
     background: rgba(250, 246, 242, 0.85);
 }
+
 body.theme-mint .top-bar {
     background: rgba(240, 248, 245, 0.85);
 }
@@ -968,6 +974,7 @@ body.theme-mint .top-bar {
     border: 1px solid var(--border-light);
     color: var(--text-secondary);
 }
+
 .cal-task-pill.priority-low::before {
     content: '';
     display: inline-block;
@@ -983,6 +990,7 @@ body.theme-mint .top-bar {
     border: 1px solid var(--border-light);
     color: var(--text-secondary);
 }
+
 .cal-task-pill.priority-medium::before {
     content: '';
     display: inline-block;
@@ -998,6 +1006,7 @@ body.theme-mint .top-bar {
     border: 1px solid var(--danger);
     color: var(--danger);
 }
+
 .cal-task-pill.priority-high::before {
     content: '';
     display: inline-block;
@@ -1616,14 +1625,16 @@ body {
     height: 18px;
     margin-left: -9px;
     margin-top: -9px;
-    border: 2px solid rgba(255,255,255,0.3);
+    border: 2px solid rgba(255, 255, 255, 0.3);
     border-top-color: #fff;
     border-radius: 50%;
     animation: btn-spin 0.8s linear infinite;
 }
 
 @keyframes btn-spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .form-textarea {
@@ -1996,6 +2007,227 @@ body {
     .stat-number {
         font-size: 22px;
     }
+}
+
+/* ===== NOTES SECTION & POST-ITS ===== */
+.notes-section {
+    padding: 24px 32px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+.notes-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 24px;
+}
+
+@media (max-width: 600px) {
+    .notes-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+    }
+}
+
+.notes-title {
+    font-size: 26px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    color: var(--text);
+}
+
+.notes-subtitle {
+    color: var(--text-muted);
+    font-size: 14px;
+    margin-top: 4px;
+}
+
+/* Masonry for notes dashboard */
+.notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+
+/* Post-it Note Card */
+.note-card {
+    background: var(--note-yellow);
+    border-radius: 4px;
+    padding: 16px;
+    position: relative;
+    box-shadow: var(--shadow-note);
+    transition: transform var(--transition), box-shadow var(--transition);
+    display: flex;
+    flex-direction: column;
+}
+
+.note-card:hover {
+    z-index: 10;
+    box-shadow: var(--shadow-lg);
+}
+
+.note-content {
+    width: 100%;
+    min-height: 120px;
+    background: transparent;
+    border: none;
+    resize: none;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 1.5;
+    color: #444;
+    outline: none;
+    overflow: hidden;
+}
+
+.note-content::placeholder {
+    color: rgba(68, 68, 68, 0.4);
+}
+
+.note-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 12px;
+    opacity: 0;
+    transition: opacity var(--transition);
+}
+
+.note-card:hover .note-footer {
+    opacity: 1;
+}
+
+@media (max-width: 768px) {
+    .note-footer {
+        opacity: 1;
+    }
+}
+
+.note-actions {
+    display: flex;
+    gap: 4px;
+}
+
+.btn-note-action {
+    background: transparent;
+    border: none;
+    color: rgba(0, 0, 0, 0.5);
+    cursor: pointer;
+    font-size: 14px;
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    transition: var(--transition);
+}
+
+.btn-note-action:hover {
+    color: rgba(0, 0, 0, 0.8);
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.btn-note-action.active-pin {
+    color: rgba(0, 0, 0, 0.9);
+    background: rgba(0, 0, 0, 0.1);
+}
+
+/* Color palettes picker inside note */
+.note-colors {
+    display: flex;
+    gap: 6px;
+}
+
+.color-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    cursor: pointer;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    transition: transform var(--transition);
+}
+
+.color-dot:hover {
+    transform: scale(1.2);
+}
+
+.color-dot.active {
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3);
+}
+
+.color-yellow {
+    background: var(--note-yellow);
+}
+
+.color-pink {
+    background: var(--note-pink);
+}
+
+.color-blue {
+    background: var(--note-blue);
+}
+
+.color-green {
+    background: var(--note-green);
+}
+
+.color-purple {
+    background: var(--note-purple);
+}
+
+.note-card.yellow {
+    background: var(--note-yellow);
+}
+
+.note-card.pink {
+    background: var(--note-pink);
+}
+
+.note-card.blue {
+    background: var(--note-blue);
+}
+
+.note-card.green {
+    background: var(--note-green);
+}
+
+.note-card.purple {
+    background: var(--note-purple);
+}
+
+/* Pinned notes dashboard container */
+.dashboard-pinned-notes {
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px dashed var(--border);
+}
+
+.pinned-notes-header {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pinned-notes-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+}
+
+.pinned-notes-list .note-card {
+    min-height: auto;
+}
+
+.pinned-notes-list .note-content {
+    min-height: 80px;
 }
 
 /* Logout button in sidebar */

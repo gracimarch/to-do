@@ -45,14 +45,22 @@
     /* Tipografía */
     --font-main: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-display: 'Outfit', 'Inter', sans-serif;
+    --shadow-note: 0 4px 15px rgba(0,0,0,0.06), 0 1px 3px rgba(0,0,0,0.1);
+
+    /* Note Colors (Post-its pasteles fijos) */
+    --note-yellow: #fef1b5;
+    --note-pink: #f9d8e0;
+    --note-blue: #daf0fa;
+    --note-green: #dcf2d9;
+    --note-purple: #e9e3f6;
 
     /* Layout */
     --sidebar-width: 260px;
     --topbar-height: 70px;
 
     /* Transiciones */
-    --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
-    --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    --transition-slow: 0.3s ease;
 }
 
 /* ===== TEMA: VERDE NATURA (default) ===== */
