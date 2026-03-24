@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="Organiza tus estudios de forma simple y efectiva. Planificá qué estudiar cada día, hacé seguimiento y mantenete motivada.">
+    <meta name="theme-color" content="#4a7c6f">
+    <title>EstudioPlan · Tu organizador de estudio 📚</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <!-- ===== SIDEBAR ===== -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <span class="logo-icon">📚</span>
+                <span class="logo-text">EstudioPlan</span>
+            </div>
+            <button class="sidebar-close" id="sidebar-close" aria-label="Cerrar menú">✕</button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item active" data-view="today" id="nav-today">
+                <span class="nav-icon">🏠</span>
+                <span class="nav-label">Hoy</span>
+            </button>
+            <button class="nav-item" data-view="tomorrow" id="nav-tomorrow">
+                <span class="nav-icon">📅</span>
+                <span class="nav-label">Mañana</span>
+            </button>
+            <button class="nav-item" data-view="week" id="nav-week">
+                <span class="nav-icon">📆</span>
+                <span class="nav-label">Esta semana</span>
+            </button>
+            <button class="nav-item" data-view="all" id="nav-all">
+                <span class="nav-icon">📋</span>
+                <span class="nav-label">Todas</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-divider"></div>
+
+        <nav class="sidebar-nav">
+            <button class="nav-item" data-view="completed" id="nav-completed">
+                <span class="nav-icon">✅</span>
+                <span class="nav-label">Completadas</span>
+            </button>
+            <button class="nav-item" data-view="pending" id="nav-pending">
+                <span class="nav-icon">⏳</span>
+                <span class="nav-label">Pendientes</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <div class="motivational-quote" id="motivational-quote">
+                <p class="quote-text">"El éxito es la suma de pequeños esfuerzos repetidos día tras día."</p>
+            </div>
+            <button class="sidebar-logout" id="btn-logout" onclick="logoutUser()">
+                <span class="sidebar-logout-icon">🚪</span>
+                <span>Cerrar sesión</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ===== OVERLAY MOBILE ===== -->
+    <div class="sidebar-overlay" id="sidebar-overlay"></div>
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="main-content" id="main-content">
+        <!-- Top Bar -->
+        <header class="top-bar">
+            <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menú">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <div class="top-bar-info">
+                <h1 class="page-title" id="page-title">Hoy</h1>
+                <p class="page-date" id="page-date"></p>
+            </div>
+            <button class="btn-add-task" id="btn-add-task" aria-label="Agregar tarea">
+                <span class="btn-add-icon">+</span>
+                <span class="btn-add-text">Nueva tarea</span>
+            </button>
+        </header>
+
+        <!-- Greeting & Stats -->
+        <section class="dashboard-cards" id="dashboard-cards">
+            <div class="card card-greeting" id="card-greeting">
+                <div class="card-greeting-content">
+                    <h2 class="greeting-text" id="greeting-text">¡Buen día, Marti! 🌸</h2>
+                    <p class="greeting-sub" id="greeting-sub">Vamos a organizarnos para hoy</p>
+                </div>
+                <div class="greeting-emoji">✨</div>
+            </div>
+
+            <div class="card card-progress" id="card-progress">
+                <div class="progress-header">
+                    <span class="progress-label">Progreso del día</span>
+                    <span class="progress-percentage" id="progress-percentage">0%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar" id="progress-bar" style="width: 0%"></div>
+                </div>
+                <p class="progress-detail" id="progress-detail">0 de 0 tareas completadas</p>
+            </div>
+
+            <div class="card card-stats" id="card-stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="stat-today">0</span>
+                    <span class="stat-label">Hoy</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number" id="stat-pending">0</span>
+                    <span class="stat-label">Pendientes</span>
+                </div>
+                <div class="stat-divider"></div>
+                <div class="stat-item">
+                    <span class="stat-number" id="stat-completed">0</span>
+                    <span class="stat-label">Completadas</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tasks List -->
+        <section class="tasks-section">
+            <div class="tasks-header">
+                <h2 class="tasks-title" id="tasks-title">Tareas de hoy</h2>
+                <div class="tasks-filter-pills">
+                    <button class="filter-pill active" data-filter="all" id="filter-all">Todas</button>
+                    <button class="filter-pill" data-filter="pending" id="filter-pending">Pendientes</button>
+                    <button class="filter-pill" data-filter="completed" id="filter-completed-pill">Completadas</button>
+                </div>
+            </div>
+
+            <div class="tasks-list" id="tasks-list">
+                <!-- Tasks render here dynamically -->
+            </div>
+
+            <div class="empty-state" id="empty-state" style="display: none;">
+                <div class="empty-icon">📝</div>
+                <h3 class="empty-title">No hay tareas aquí</h3>
+                <p class="empty-text">¡Agregá una nueva tarea para empezar a organizarte!</p>
+                <button class="btn-empty-add" id="btn-empty-add">+ Agregar tarea</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- ===== ADD/EDIT TASK MODAL ===== -->
+    <div class="modal-overlay" id="modal-overlay">
+        <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modal-title">Nueva tarea</h2>
+                <button class="modal-close" id="modal-close" aria-label="Cerrar modal">✕</button>
+            </div>
+            <form class="modal-form" id="task-form">
+                <div class="form-group">
+                    <label for="task-title" class="form-label">Título *</label>
+                    <input type="text" id="task-title" class="form-input"
+                        placeholder="Ej: Estudiar Biología - Sistema Digestivo" required maxlength="100"
+                        autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label for="task-description" class="form-label">Descripción</label>
+                    <textarea id="task-description" class="form-textarea"
+                        placeholder="Detalles opcionales sobre la tarea..." rows="3" maxlength="300"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="task-date" class="form-label">Fecha *</label>
+                        <input type="date" id="task-date" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="task-priority" class="form-label">Prioridad</label>
+                        <select id="task-priority" class="form-select">
+                            <option value="low">🟢 Baja</option>
+                            <option value="medium" selected>🟡 Media</option>
+                            <option value="high">🔴 Alta</option>
+                        </select>
+                    </div>
+                </div>
+                <input type="hidden" id="task-id" value="">
+                <div class="form-actions">
+                    <button type="button" class="btn btn-cancel" id="btn-cancel">Cancelar</button>
+                    <button type="submit" class="btn btn-save" id="btn-save">Guardar tarea</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===== CONFIRM DELETE MODAL ===== -->
+    <div class="modal-overlay" id="delete-modal-overlay">
+        <div class="modal modal-small" id="delete-modal" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h2 class="modal-title">¿Eliminar tarea?</h2>
+                <button class="modal-close" id="delete-modal-close" aria-label="Cerrar">✕</button>
+            </div>
+            <p class="delete-message">Esta acción no se puede deshacer.</p>
+            <div class="form-actions">
+                <button class="btn btn-cancel" id="btn-delete-cancel">Cancelar</button>
+                <button class="btn btn-delete" id="btn-delete-confirm">Eliminar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== TOAST NOTIFICATIONS ===== -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script src="app.js"></script>
+    <script type="module" src="auth.js"></script>
+</body>
+
+</html>

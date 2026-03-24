@@ -1,0 +1,698 @@
+/* ====================================================
+   EstudioPlan · App Logic
+   Aplicación de organización de estudio para Marti
+   Usa Firestore para persistencia de tareas por usuario
+   ==================================================== */
+
+// ===== FIRESTORE IMPORTS (cargados dinámicamente) =====
+let firestoreMethods = null;
+
+async function loadFirestore() {
+    if (firestoreMethods) return firestoreMethods;
+    const mod = await import("https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js");
+    firestoreMethods = {
+        collection: mod.collection,
+        addDoc: mod.addDoc,
+        updateDoc: mod.updateDoc,
+        deleteDoc: mod.deleteDoc,
+        doc: mod.doc,
+        query: mod.query,
+        where: mod.where,
+        getDocs: mod.getDocs,
+        orderBy: mod.orderBy,
+    };
+    return firestoreMethods;
+}
+
+// ===== CONSTANTS =====
+const QUOTES = [
+    '"El éxito es la suma de pequeños esfuerzos repetidos día tras día." – Robert Collier',
+    '"No importa lo lento que vayas, siempre y cuando no te detengas." – Confucio',
+    '"La educación es el arma más poderosa para cambiar el mundo." – Nelson Mandela',
+    '"Cada logro comienza con la decisión de intentarlo."',
+    '"Estudiar no es llenar un vacío, es encender una llama." – William Butler Yeats',
+    '"El único lugar donde el éxito viene antes que el trabajo es en el diccionario."',
+    '"Hoy es un gran día para aprender algo nuevo." ✨',
+    '"Cada página que estudies te acerca más a tus sueños." 🌟',
+    '"Cree en vos misma y todo será posible." 💪',
+    '"Los pequeños pasos también cuentan." 🌸',
+];
+
+const PRIORITY_LABELS = {
+    low: 'Baja',
+    medium: 'Media',
+    high: 'Alta',
+};
+
+const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
+
+// ===== DOM ELEMENTS =====
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => document.querySelectorAll(sel);
+
+const DOM = {
+    sidebar: $('#sidebar'),
+    sidebarClose: $('#sidebar-close'),
+    sidebarOverlay: $('#sidebar-overlay'),
+    menuToggle: $('#menu-toggle'),
+    mainContent: $('#main-content'),
+
+    pageTitle: $('#page-title'),
+    pageDate: $('#page-date'),
+    btnAddTask: $('#btn-add-task'),
+
+    greetingText: $('#greeting-text'),
+    greetingSub: $('#greeting-sub'),
+    progressPercentage: $('#progress-percentage'),
+    progressBar: $('#progress-bar'),
+    progressDetail: $('#progress-detail'),
+    statToday: $('#stat-today'),
+    statPending: $('#stat-pending'),
+    statCompleted: $('#stat-completed'),
+
+    tasksTitle: $('#tasks-title'),
+    tasksList: $('#tasks-list'),
+    emptyState: $('#empty-state'),
+    btnEmptyAdd: $('#btn-empty-add'),
+
+    modalOverlay: $('#modal-overlay'),
+    modal: $('#modal'),
+    modalTitle: $('#modal-title'),
+    modalClose: $('#modal-close'),
+    taskForm: $('#task-form'),
+    taskTitleInput: $('#task-title'),
+    taskDescInput: $('#task-description'),
+    taskDateInput: $('#task-date'),
+    taskPriorityInput: $('#task-priority'),
+    taskIdInput: $('#task-id'),
+    btnCancel: $('#btn-cancel'),
+    btnSave: $('#btn-save'),
+
+    deleteModalOverlay: $('#delete-modal-overlay'),
+    deleteModalClose: $('#delete-modal-close'),
+    btnDeleteCancel: $('#btn-delete-cancel'),
+    btnDeleteConfirm: $('#btn-delete-confirm'),
+
+    toastContainer: $('#toast-container'),
+    motivationalQuote: $('#motivational-quote'),
+};
+
+// ===== STATE =====
+let tasks = [];
+let currentView = 'today';
+let currentFilter = 'all';
+let taskToDelete = null;
+
+// Firebase references (set by auth.js via initApp)
+let db = null;
+let currentUserId = null;
+
+// ===== UTILITIES =====
+
+/** Format date for display */
+function formatDate(dateStr) {
+    const d = new Date(dateStr + 'T12:00:00');
+    const today = getToday();
+    const tomorrow = getTomorrow();
+
+    if (dateStr === today) return 'Hoy';
+    if (dateStr === tomorrow) return 'Mañana';
+
+    return d.toLocaleDateString('es-AR', {
+        weekday: 'short',
+        day: 'numeric',
+        month: 'short',
+    });
+}
+
+/** Get today as YYYY-MM-DD */
+function getToday() {
+    return new Date().toISOString().split('T')[0];
+}
+
+/** Get tomorrow as YYYY-MM-DD */
+function getTomorrow() {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    return d.toISOString().split('T')[0];
+}
+
+/** Get end of week (Sunday) as YYYY-MM-DD */
+function getEndOfWeek() {
+    const d = new Date();
+    const day = d.getDay();
+    const diff = 7 - day;
+    d.setDate(d.getDate() + diff);
+    return d.toISOString().split('T')[0];
+}
+
+/** Check if a date is before today */
+function isOverdue(dateStr) {
+    return dateStr < getToday();
+}
+
+/** Get greeting based on time of day */
+function getGreeting(userName) {
+    const hour = new Date().getHours();
+    const name = userName || 'Usuario';
+    if (hour < 12) return `¡Buen día, ${name}! 🌸`;
+    if (hour < 18) return `¡Buenas tardes, ${name}! 🌻`;
+    return `¡Buenas noches, ${name}! 🌙`;
+}
+
+/** Get subtitle based on time */
+function getGreetingSub() {
+    const hour = new Date().getHours();
+    if (hour < 12) return 'Empecemos el día con energía ✨';
+    if (hour < 18) return 'Seguí así, vas muy bien 💪';
+    return 'Un último esfuerzo antes de descansar 🌟';
+}
+
+// ===== FIRESTORE CRUD =====
+
+/** Load all tasks for current user from Firestore */
+async function loadTasksFromFirestore() {
+    if (!db || !currentUserId) return;
+    try {
+        const fs = await loadFirestore();
+        const q = fs.query(
+            fs.collection(db, 'tasks'),
+            fs.where('userId', '==', currentUserId)
+        );
+        const snapshot = await fs.getDocs(q);
+        tasks = [];
+        snapshot.forEach((docSnap) => {
+            tasks.push({ id: docSnap.id, ...docSnap.data() });
+        });
+        renderAll();
+    } catch (error) {
+        console.error('Error loading tasks:', error);
+        showToast('Error al cargar tareas', '❌');
+    }
+}
+
+/** Add a new task to Firestore */
+async function addTask(taskData) {
+    if (!db || !currentUserId) return;
+    try {
+        const fs = await loadFirestore();
+        const docRef = await fs.addDoc(fs.collection(db, 'tasks'), {
+            userId: currentUserId,
+            title: taskData.title.trim(),
+            description: taskData.description.trim(),
+            date: taskData.date,
+            priority: taskData.priority,
+            completed: false,
+            createdAt: new Date().toISOString(),
+        });
+        // Add locally for instant UI update
+        tasks.push({
+            id: docRef.id,
+            userId: currentUserId,
+            title: taskData.title.trim(),
+            description: taskData.description.trim(),
+            date: taskData.date,
+            priority: taskData.priority,
+            completed: false,
+            createdAt: new Date().toISOString(),
+        });
+        renderAll();
+    } catch (error) {
+        console.error('Error adding task:', error);
+        showToast('Error al guardar tarea', '❌');
+    }
+}
+
+/** Update an existing task in Firestore */
+async function updateTask(id, taskData) {
+    if (!db) return;
+    try {
+        const fs = await loadFirestore();
+        await fs.updateDoc(fs.doc(db, 'tasks', id), {
+            title: taskData.title.trim(),
+            description: taskData.description.trim(),
+            date: taskData.date,
+            priority: taskData.priority,
+        });
+        // Update locally
+        const index = tasks.findIndex((t) => t.id === id);
+        if (index !== -1) {
+            tasks[index] = { ...tasks[index], ...taskData };
+        }
+        renderAll();
+    } catch (error) {
+        console.error('Error updating task:', error);
+        showToast('Error al actualizar tarea', '❌');
+    }
+}
+
+/** Delete a task from Firestore */
+async function deleteTask(id) {
+    if (!db) return;
+    try {
+        const fs = await loadFirestore();
+        await fs.deleteDoc(fs.doc(db, 'tasks', id));
+        tasks = tasks.filter((t) => t.id !== id);
+        renderAll();
+    } catch (error) {
+        console.error('Error deleting task:', error);
+        showToast('Error al eliminar tarea', '❌');
+    }
+}
+
+/** Toggle task completed status in Firestore */
+async function toggleTask(id) {
+    if (!db) return;
+    const task = tasks.find((t) => t.id === id);
+    if (!task) return;
+    const newCompleted = !task.completed;
+    try {
+        const fs = await loadFirestore();
+        await fs.updateDoc(fs.doc(db, 'tasks', id), {
+            completed: newCompleted,
+        });
+        task.completed = newCompleted;
+        renderAll();
+    } catch (error) {
+        console.error('Error toggling task:', error);
+        showToast('Error al actualizar tarea', '❌');
+    }
+    return task;
+}
+
+// ===== FILTERING =====
+
+function getFilteredTasks() {
+    let filtered = [...tasks];
+    const today = getToday();
+    const tomorrow = getTomorrow();
+    const endOfWeek = getEndOfWeek();
+
+    // Filter by view
+    switch (currentView) {
+        case 'today':
+            filtered = filtered.filter((t) => t.date === today);
+            break;
+        case 'tomorrow':
+            filtered = filtered.filter((t) => t.date === tomorrow);
+            break;
+        case 'week':
+            filtered = filtered.filter((t) => t.date >= today && t.date <= endOfWeek);
+            break;
+        case 'completed':
+            filtered = filtered.filter((t) => t.completed);
+            break;
+        case 'pending':
+            filtered = filtered.filter((t) => !t.completed);
+            break;
+        case 'all':
+        default:
+            break;
+    }
+
+    // Filter by status pills (only when not already filtered by completed/pending view)
+    if (currentView !== 'completed' && currentView !== 'pending') {
+        switch (currentFilter) {
+            case 'pending':
+                filtered = filtered.filter((t) => !t.completed);
+                break;
+            case 'completed':
+                filtered = filtered.filter((t) => t.completed);
+                break;
+        }
+    }
+
+    // Sort: incomplete first, then by priority, then by date
+    filtered.sort((a, b) => {
+        if (a.completed !== b.completed) return a.completed ? 1 : -1;
+        if (PRIORITY_ORDER[a.priority] !== PRIORITY_ORDER[b.priority]) {
+            return PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority];
+        }
+        return a.date.localeCompare(b.date);
+    });
+
+    return filtered;
+}
+
+// ===== RENDERING =====
+
+function renderTasks() {
+    const filtered = getFilteredTasks();
+    DOM.tasksList.innerHTML = '';
+
+    if (filtered.length === 0) {
+        DOM.tasksList.style.display = 'none';
+        DOM.emptyState.style.display = 'block';
+        return;
+    }
+
+    DOM.tasksList.style.display = 'flex';
+    DOM.emptyState.style.display = 'none';
+
+    const today = getToday();
+
+    filtered.forEach((task, i) => {
+        const el = document.createElement('div');
+        el.className = `task-item priority-${task.priority}`;
+        if (task.completed) el.classList.add('completed');
+        if (task.date === today && !task.completed) el.classList.add('today-highlight');
+        if (isOverdue(task.date) && !task.completed) el.classList.add('overdue');
+        el.style.animationDelay = `${i * 0.04}s`;
+
+        const dateBadgeClass = isOverdue(task.date) && !task.completed ? 'overdue' : '';
+
+        el.innerHTML = `
+            <div class="task-checkbox" data-id="${task.id}" title="Marcar como ${task.completed ? 'pendiente' : 'completada'}">
+                ${task.completed ? '✓' : ''}
+            </div>
+            <div class="task-info">
+                <div class="task-title">${escapeHtml(task.title)}</div>
+                ${task.description ? `<div class="task-description">${escapeHtml(task.description)}</div>` : ''}
+                <div class="task-meta">
+                    <span class="task-date-badge ${dateBadgeClass}">📅 ${formatDate(task.date)}</span>
+                    <span class="task-priority-badge ${task.priority}">${PRIORITY_LABELS[task.priority]}</span>
+                </div>
+            </div>
+            <div class="task-actions">
+                <button class="task-btn task-btn-edit" data-id="${task.id}" title="Editar">✏️</button>
+                <button class="task-btn task-btn-delete" data-id="${task.id}" title="Eliminar">🗑️</button>
+            </div>
+        `;
+
+        DOM.tasksList.appendChild(el);
+    });
+}
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+function updateStats() {
+    const today = getToday();
+    const todayTasks = tasks.filter((t) => t.date === today);
+    const todayCompleted = todayTasks.filter((t) => t.completed).length;
+    const totalPending = tasks.filter((t) => !t.completed).length;
+    const totalCompleted = tasks.filter((t) => t.completed).length;
+
+    // Stats
+    DOM.statToday.textContent = todayTasks.length;
+    DOM.statPending.textContent = totalPending;
+    DOM.statCompleted.textContent = totalCompleted;
+
+    // Progress bar
+    const percentage = todayTasks.length > 0
+        ? Math.round((todayCompleted / todayTasks.length) * 100)
+        : 0;
+
+    DOM.progressPercentage.textContent = `${percentage}%`;
+    DOM.progressBar.style.width = `${percentage}%`;
+    DOM.progressDetail.textContent = `${todayCompleted} de ${todayTasks.length} tareas completadas`;
+}
+
+function updatePageInfo() {
+    const titles = {
+        today: 'Hoy',
+        tomorrow: 'Mañana',
+        week: 'Esta semana',
+        all: 'Todas las tareas',
+        completed: 'Completadas',
+        pending: 'Pendientes',
+    };
+
+    const tasksTitles = {
+        today: 'Tareas de hoy',
+        tomorrow: 'Tareas de mañana',
+        week: 'Tareas de la semana',
+        all: 'Todas las tareas',
+        completed: 'Tareas completadas',
+        pending: 'Tareas pendientes',
+    };
+
+    DOM.pageTitle.textContent = titles[currentView] || 'Hoy';
+    DOM.tasksTitle.textContent = tasksTitles[currentView] || 'Tareas';
+
+    const today = new Date();
+    DOM.pageDate.textContent = today.toLocaleDateString('es-AR', {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+    });
+}
+
+// Store userName for greeting
+let currentUserName = 'Marti';
+
+function updateGreeting() {
+    DOM.greetingText.textContent = getGreeting(currentUserName);
+    DOM.greetingSub.textContent = getGreetingSub();
+}
+
+function updateQuote() {
+    const randomQuote = QUOTES[Math.floor(Math.random() * QUOTES.length)];
+    DOM.motivationalQuote.querySelector('.quote-text').textContent = randomQuote;
+}
+
+function renderAll() {
+    updateGreeting();
+    updatePageInfo();
+    updateStats();
+    renderTasks();
+}
+
+// ===== MODAL HANDLING =====
+
+function openAddModal() {
+    DOM.modalTitle.textContent = 'Nueva tarea';
+    DOM.btnSave.textContent = 'Guardar tarea';
+    DOM.taskForm.reset();
+    DOM.taskIdInput.value = '';
+    DOM.taskDateInput.value = getToday();
+    DOM.taskPriorityInput.value = 'medium';
+    showModal(DOM.modalOverlay);
+    setTimeout(() => DOM.taskTitleInput.focus(), 200);
+}
+
+function openEditModal(taskId) {
+    const task = tasks.find((t) => t.id === taskId);
+    if (!task) return;
+
+    DOM.modalTitle.textContent = 'Editar tarea';
+    DOM.btnSave.textContent = 'Actualizar';
+    DOM.taskIdInput.value = task.id;
+    DOM.taskTitleInput.value = task.title;
+    DOM.taskDescInput.value = task.description;
+    DOM.taskDateInput.value = task.date;
+    DOM.taskPriorityInput.value = task.priority;
+    showModal(DOM.modalOverlay);
+    setTimeout(() => DOM.taskTitleInput.focus(), 200);
+}
+
+function showModal(overlay) {
+    overlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function hideModal(overlay) {
+    overlay.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+function openDeleteModal(taskId) {
+    taskToDelete = taskId;
+    showModal(DOM.deleteModalOverlay);
+}
+
+// ===== TOAST =====
+
+function showToast(message, icon = '✅') {
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.innerHTML = `<span class="toast-icon">${icon}</span> ${message}`;
+    DOM.toastContainer.appendChild(toast);
+
+    setTimeout(() => {
+        toast.classList.add('toast-out');
+        setTimeout(() => toast.remove(), 300);
+    }, 2500);
+}
+
+// ===== SIDEBAR NAVIGATION =====
+
+function setView(view) {
+    currentView = view;
+    currentFilter = 'all';
+
+    // Update active nav
+    $$('.nav-item').forEach((item) => {
+        item.classList.toggle('active', item.dataset.view === view);
+    });
+
+    // Update active filter pill
+    $$('.filter-pill').forEach((pill) => {
+        pill.classList.toggle('active', pill.dataset.filter === 'all');
+    });
+
+    // Close sidebar on mobile
+    closeSidebar();
+
+    renderAll();
+}
+
+function openSidebar() {
+    DOM.sidebar.classList.add('open');
+    DOM.sidebarOverlay.classList.add('active');
+    document.body.style.overflow = 'hidden';
+}
+
+function closeSidebar() {
+    DOM.sidebar.classList.remove('open');
+    DOM.sidebarOverlay.classList.remove('active');
+    document.body.style.overflow = '';
+}
+
+// ===== EVENT LISTENERS =====
+
+function initEventListeners() {
+    // Sidebar navigation
+    $$('.nav-item').forEach((item) => {
+        item.addEventListener('click', () => setView(item.dataset.view));
+    });
+
+    // Sidebar mobile
+    DOM.menuToggle.addEventListener('click', openSidebar);
+    DOM.sidebarClose.addEventListener('click', closeSidebar);
+    DOM.sidebarOverlay.addEventListener('click', closeSidebar);
+
+    // Add task buttons
+    DOM.btnAddTask.addEventListener('click', openAddModal);
+    DOM.btnEmptyAdd.addEventListener('click', openAddModal);
+
+    // Modal close
+    DOM.modalClose.addEventListener('click', () => hideModal(DOM.modalOverlay));
+    DOM.btnCancel.addEventListener('click', () => hideModal(DOM.modalOverlay));
+    DOM.modalOverlay.addEventListener('click', (e) => {
+        if (e.target === DOM.modalOverlay) hideModal(DOM.modalOverlay);
+    });
+
+    // Delete modal
+    DOM.deleteModalClose.addEventListener('click', () => hideModal(DOM.deleteModalOverlay));
+    DOM.btnDeleteCancel.addEventListener('click', () => hideModal(DOM.deleteModalOverlay));
+    DOM.deleteModalOverlay.addEventListener('click', (e) => {
+        if (e.target === DOM.deleteModalOverlay) hideModal(DOM.deleteModalOverlay);
+    });
+
+    DOM.btnDeleteConfirm.addEventListener('click', async () => {
+        if (taskToDelete) {
+            await deleteTask(taskToDelete);
+            taskToDelete = null;
+            hideModal(DOM.deleteModalOverlay);
+            showToast('Tarea eliminada', '🗑️');
+        }
+    });
+
+    // Form submit
+    DOM.taskForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const data = {
+            title: DOM.taskTitleInput.value,
+            description: DOM.taskDescInput.value,
+            date: DOM.taskDateInput.value,
+            priority: DOM.taskPriorityInput.value,
+        };
+
+        const editId = DOM.taskIdInput.value;
+
+        if (editId) {
+            await updateTask(editId, data);
+            showToast('Tarea actualizada', '✏️');
+        } else {
+            await addTask(data);
+            showToast('¡Tarea agregada!', '🎉');
+        }
+
+        hideModal(DOM.modalOverlay);
+    });
+
+    // Filter pills
+    $$('.filter-pill').forEach((pill) => {
+        pill.addEventListener('click', () => {
+            currentFilter = pill.dataset.filter;
+            $$('.filter-pill').forEach((p) => p.classList.toggle('active', p === pill));
+            renderTasks();
+        });
+    });
+
+    // Task list event delegation
+    DOM.tasksList.addEventListener('click', async (e) => {
+        const checkbox = e.target.closest('.task-checkbox');
+        const editBtn = e.target.closest('.task-btn-edit');
+        const deleteBtn = e.target.closest('.task-btn-delete');
+
+        if (checkbox) {
+            const task = await toggleTask(checkbox.dataset.id);
+            if (task && task.completed) {
+                showToast('¡Tarea completada! 🎉', '✅');
+            }
+        }
+
+        if (editBtn) {
+            openEditModal(editBtn.dataset.id);
+        }
+
+        if (deleteBtn) {
+            openDeleteModal(deleteBtn.dataset.id);
+        }
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            hideModal(DOM.modalOverlay);
+            hideModal(DOM.deleteModalOverlay);
+            closeSidebar();
+        }
+
+        // Ctrl+N or Cmd+N to add new task
+        if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
+            e.preventDefault();
+            openAddModal();
+        }
+    });
+}
+
+// ===== INITIALIZATION (called by auth.js) =====
+
+/**
+ * Inicializa la app con la conexión a Firestore y el ID del usuario.
+ * Llamado desde auth.js después de verificar la autenticación.
+ * @param {Object} firestore - Instancia de Firestore
+ * @param {string} userId - UID del usuario autenticado
+ * @param {string} userName - Nombre del usuario a mostrar
+ */
+window.initApp = async function (firestore, userId, userName) {
+    db = firestore;
+    currentUserId = userId;
+    currentUserName = userName || 'Usuario';
+
+    updateQuote();
+    initEventListeners();
+
+    // Set default date min to today
+    DOM.taskDateInput.min = getToday();
+
+    // Cargar tareas del usuario desde Firestore
+    await loadTasksFromFirestore();
+};
+
+/**
+ * Limpia el estado de la app (llamado al cerrar sesión)
+ */
+window.clearApp = function () {
+    tasks = [];
+    currentUserId = null;
+    db = null;
+};
