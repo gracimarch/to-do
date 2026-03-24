@@ -14,9 +14,26 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700&display=swap"
         rel="stylesheet">
     <link rel="stylesheet" href="styles.css">
+    
+    <script>
+        // TRACER FOR SILENT BUGS
+        window.onerror = function(msg, url, lineNo, columnNo, error) {
+            alert('JS Error: ' + msg + '\nEn: ' + url + ' (Línea ' + lineNo + ')');
+            return false;
+        };
+        window.addEventListener('unhandledrejection', function(event) {
+            alert('Promesa rechazada: ' + (event.reason ? event.reason.message : event.reason));
+        });
+    </script>
 </head>
 
 <body>
+    <!-- ===== GLOBAL LOADER ===== -->
+    <div id="global-loader" class="global-loader">
+        <div class="loader-spinner"></div>
+        <p class="loader-text">Cargando EstudioPlan...</p>
+    </div>
+
     <!-- ===== SIDEBAR ===== -->
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-header">
@@ -131,28 +148,68 @@
             </div>
         </section>
 
-        <!-- Tasks List -->
-        <section class="tasks-section">
-            <div class="tasks-header">
-                <h2 class="tasks-title" id="tasks-title">Tareas de hoy</h2>
-                <div class="tasks-filter-pills">
-                    <button class="filter-pill active" data-filter="all" id="filter-all">Todas</button>
-                    <button class="filter-pill" data-filter="pending" id="filter-pending">Pendientes</button>
-                    <button class="filter-pill" data-filter="completed" id="filter-completed-pill">Completadas</button>
+        <div class="dashboard-bottom-grid">
+            <!-- Tasks List -->
+            <section class="tasks-section">
+                <div class="tasks-header">
+                    <h2 class="tasks-title" id="tasks-title">Tareas de hoy</h2>
+                    <div class="tasks-filter-pills">
+                        <button class="filter-pill active" data-filter="all" id="filter-all">Todas</button>
+                        <button class="filter-pill" data-filter="pending" id="filter-pending">Pendientes</button>
+                        <button class="filter-pill" data-filter="completed" id="filter-completed-pill">Completadas</button>
+                    </div>
                 </div>
-            </div>
 
-            <div class="tasks-list" id="tasks-list">
-                <!-- Tasks render here dynamically -->
-            </div>
+                <div class="tasks-list" id="tasks-list">
+                    <!-- Tasks render here dynamically -->
+                </div>
 
-            <div class="empty-state" id="empty-state" style="display: none;">
-                <div class="empty-icon">📝</div>
-                <h3 class="empty-title">No hay tareas aquí</h3>
-                <p class="empty-text">¡Agregá una nueva tarea para empezar a organizarte!</p>
-                <button class="btn-empty-add" id="btn-empty-add">+ Agregar tarea</button>
-            </div>
-        </section>
+                <div class="empty-state" id="empty-state" style="display: none;">
+                    <div class="empty-icon">📝</div>
+                    <h3 class="empty-title">No hay tareas aquí</h3>
+                    <p class="empty-text">¡Agregá una nueva tarea para empezar a organizarte!</p>
+                    <button class="btn-empty-add" id="btn-empty-add">+ Agregar tarea</button>
+                </div>
+            </section>
+
+            <!-- Pomodoro Timer -->
+            <section class="pomodoro-section">
+                <div class="pomodoro-card mode-focus" id="pomodoro-card">
+                    <div class="pomodoro-header">
+                        <div class="pomodoro-title-group">
+                            <span class="pomodoro-header-icon">🍅</span>
+                            <h3 class="pomodoro-title">Pomodoro</h3>
+                        </div>
+                        <div class="pomodoro-actions">
+                            <span class="pomodoro-counter" title="Ciclos completados">🍅 <span id="pomodoro-count">0</span></span>
+                            <button class="pomodoro-btn-settings" id="btn-pomodoro-settings" title="Configurar tiempos">⚙️</button>
+                        </div>
+                    </div>
+                    
+                    <div class="pomodoro-body" id="pomodoro-body">
+                        <div class="pomodoro-status" id="pomodoro-status">Modo enfoque</div>
+                        
+                        <div class="pomodoro-timer-wrapper">
+                            <svg class="pomodoro-ring" width="160" height="160" viewBox="0 0 160 160">
+                                <circle class="pomodoro-ring-bg" cx="80" cy="80" r="72"></circle>
+                                <circle class="pomodoro-ring-progress" id="pomodoro-progress" cx="80" cy="80" r="72"></circle>
+                            </svg>
+                            <div class="pomodoro-time" id="pomodoro-time">25:00</div>
+                        </div>
+                        
+                        <div class="pomodoro-controls">
+                            <button class="btn-pomo main-action" id="btn-pomodoro-toggle">
+                                <span class="pomo-icon" id="pomo-toggle-icon">▶</span>
+                                <span class="pomo-text" id="pomo-toggle-text">Iniciar</span>
+                            </button>
+                            <button class="btn-pomo secondary-action" id="btn-pomodoro-reset" title="Reiniciar" disabled>
+                                <span class="pomo-icon">🔄</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
     </main>
 
     <!-- ===== ADD/EDIT TASK MODAL ===== -->
@@ -212,11 +269,37 @@
         </div>
     </div>
 
+    <!-- ===== POMODORO SETTINGS MODAL ===== -->
+    <div class="modal-overlay" id="pomodoro-modal-overlay">
+        <div class="modal modal-small" role="dialog" aria-modal="true">
+            <div class="modal-header" style="border-bottom: none; padding-bottom: 0;">
+                <h3 class="modal-title">Configurar Pomodoro ⚙️</h3>
+                <button type="button" class="modal-close" id="pomodoro-modal-close">&times;</button>
+            </div>
+            <form class="modal-form" id="pomodoro-form" style="padding-top: 10px;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="pomo-focus-input" class="form-label">Enfoque (min)</label>
+                        <input type="number" id="pomo-focus-input" class="form-input" min="1" max="120" value="25" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="pomo-break-input" class="form-label">Descanso (min)</label>
+                        <input type="number" id="pomo-break-input" class="form-input" min="1" max="60" value="5" required>
+                    </div>
+                </div>
+                <div class="form-actions" style="margin-top: 8px;">
+                    <button type="button" class="btn btn-cancel" id="btn-pomodoro-cancel">Cancelar</button>
+                    <button type="submit" class="btn btn-save" id="btn-pomodoro-save">Guardar tiempos</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <!-- ===== TOAST NOTIFICATIONS ===== -->
     <div class="toast-container" id="toast-container"></div>
 
-    <script src="app.js"></script>
-    <script type="module" src="auth.js"></script>
+    <script src="app.js?v=3"></script>
+    <script type="module" src="auth.js?v=3"></script>
 </body>
 
 </html>

@@ -9,6 +9,7 @@ import { getAuth, onAuthStateChanged, signOut }
     from "https://www.gstatic.com/firebasejs/12.11.0/firebase-auth.js";
 import { getFirestore, doc, getDoc, setDoc }
     from "https://www.gstatic.com/firebasejs/12.11.0/firebase-firestore.js";
+import { initPomodoro, clearPomodoro } from './pomodoro.js';
 
 // ===== FIREBASE CONFIG =====
 const firebaseConfig = {
@@ -64,9 +65,19 @@ onAuthStateChanged(auth, async (user) => {
         if (typeof window.initApp === 'function') {
             window.initApp(db, user.uid, userName);
         }
+        try {
+            initPomodoro(db, user.uid);
+        } catch (e) {
+            console.warn(e);
+        }
     } else {
         // No hay sesión → redirigir al login
         console.log('Sin sesión, redirigiendo al login...');
+        try {
+            clearPomodoro();
+        } catch (e) {
+            console.warn(e);
+        }
         window.location.href = 'login.html';
     }
 });

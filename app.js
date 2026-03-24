@@ -686,6 +686,14 @@ window.initApp = async function (firestore, userId, userName) {
 
     // Cargar tareas del usuario desde Firestore
     await loadTasksFromFirestore();
+
+    // Ocultar pantalla de carga global
+    const globalLoader = document.getElementById('global-loader');
+    if (globalLoader) {
+        globalLoader.classList.add('hidden');
+        // Remover del DOM despues de la animacion
+        setTimeout(() => globalLoader.remove(), 500);
+    }
 };
 
 /**

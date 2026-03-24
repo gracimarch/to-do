@@ -62,7 +62,9 @@
 }
 
 /* ===== RESET & BASE ===== */
-*, *::before, *::after {
+*,
+*::before,
+*::after {
     margin: 0;
     padding: 0;
     box-sizing: border-box;
@@ -93,7 +95,9 @@ button {
     color: inherit;
 }
 
-input, select, textarea {
+input,
+select,
+textarea {
     font-family: inherit;
     font-size: inherit;
 }
@@ -252,7 +256,7 @@ input, select, textarea {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 32px;
+    padding: 20px 32px;
     height: var(--topbar-height);
     background: rgba(245, 243, 239, 0.85);
     backdrop-filter: blur(12px);
@@ -385,8 +389,15 @@ input, select, textarea {
 }
 
 @keyframes float {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-6px); }
+
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-6px);
+    }
 }
 
 /* Progress Card */
@@ -442,8 +453,13 @@ input, select, textarea {
 }
 
 @keyframes shimmer {
-    0% { transform: translateX(-100%); }
-    100% { transform: translateX(100%); }
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
 }
 
 .progress-detail {
@@ -486,9 +502,18 @@ input, select, textarea {
     background: var(--border);
 }
 
+/* ===== DASHBOARD BOTTOM GRID ===== */
+.dashboard-bottom-grid {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+    padding: 0 32px 32px;
+    align-items: flex-start;
+}
+
 /* ===== TASKS SECTION ===== */
 .tasks-section {
-    padding: 0 32px 32px;
+    width: 100%;
     flex: 1;
 }
 
@@ -535,6 +560,244 @@ input, select, textarea {
     border-color: var(--primary);
 }
 
+/* ===== POMODORO ===== */
+.pomodoro-section {
+    width: 100%;
+}
+
+.pomodoro-card {
+    background: var(--bg-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    border: 1px solid var(--border-light);
+    overflow: hidden;
+    transition: all var(--transition);
+}
+
+.pomodoro-card.mode-focus {
+    border-color: rgba(74, 124, 111, 0.2);
+    box-shadow: 0 4px 20px rgba(74, 124, 111, 0.08);
+}
+
+.pomodoro-card.mode-break {
+    border-color: rgba(142, 186, 229, 0.3);
+    box-shadow: 0 4px 20px rgba(142, 186, 229, 0.08);
+    background: linear-gradient(to bottom right, var(--bg-card), #f4f9fd);
+}
+
+.pomodoro-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border-light);
+}
+
+.pomodoro-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.pomodoro-header-icon {
+    font-size: 18px;
+}
+
+.pomodoro-title {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.pomodoro-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.pomodoro-counter {
+    background: var(--bg);
+    padding: 4px 10px;
+    border-radius: var(--radius-full);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    border: 1px solid var(--border);
+}
+
+.pomodoro-btn-settings {
+    width: 32px;
+    height: 32px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    color: var(--text-muted);
+    transition: all var(--transition);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+}
+
+.pomodoro-btn-settings:hover {
+    background: var(--bg);
+    color: var(--text);
+}
+
+.pomodoro-body {
+    padding: 24px 20px 32px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+}
+
+.pomodoro-status {
+    font-size: 15px;
+    font-weight: 600;
+    padding: 6px 16px;
+    border-radius: var(--radius-full);
+    transition: all var(--transition);
+}
+
+.mode-focus .pomodoro-status {
+    background: rgba(74, 124, 111, 0.1);
+    color: var(--primary);
+}
+
+.mode-break .pomodoro-status {
+    background: rgba(142, 186, 229, 0.15);
+    color: #4a80b8;
+}
+
+.pomodoro-timer-wrapper {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pomodoro-ring {
+    position: absolute;
+    inset: 0;
+    transform: rotate(-90deg);
+}
+
+.pomodoro-ring circle {
+    fill: none;
+    stroke-width: 8;
+}
+
+.pomodoro-ring-bg {
+    stroke: var(--border-light);
+}
+
+.pomodoro-ring-progress {
+    stroke-linecap: round;
+    /* Circumference = 2 * pi * 72 = 452.39 */
+    stroke-dasharray: 453;
+    stroke-dashoffset: 0;
+    transition: stroke-dashoffset 1s linear, stroke var(--transition);
+}
+
+.mode-focus .pomodoro-ring-progress {
+    stroke: var(--primary);
+}
+
+.mode-break .pomodoro-ring-progress {
+    stroke: #8ebae5;
+}
+
+.pomodoro-time {
+    font-family: var(--font-display);
+    font-size: 42px;
+    font-weight: 800;
+    position: relative;
+    z-index: 2;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -1px;
+}
+
+.mode-break .pomodoro-time {
+    color: #386798;
+}
+
+.pomodoro-controls {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+}
+
+.btn-pomo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border-radius: var(--radius-full);
+    font-weight: 600;
+    font-size: 15px;
+    transition: all var(--transition);
+    cursor: pointer;
+    border: none;
+}
+
+.btn-pomo.main-action {
+    padding: 12px 28px;
+    background: var(--text);
+    color: var(--bg);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.mode-focus .btn-pomo.main-action {
+    background: var(--primary);
+    box-shadow: 0 4px 14px rgba(74, 124, 111, 0.25);
+}
+
+.mode-focus .btn-pomo.main-action:hover {
+    background: var(--primary-dark);
+    transform: translateY(-2px);
+}
+
+.mode-break .btn-pomo.main-action {
+    background: #5d92c7;
+    box-shadow: 0 4px 14px rgba(93, 146, 199, 0.25);
+    color: white;
+}
+
+.mode-break .btn-pomo.main-action:hover {
+    background: #4a80b8;
+    transform: translateY(-2px);
+}
+
+.btn-pomo.secondary-action {
+    width: 44px;
+    height: 44px;
+    background: var(--border-light);
+    color: var(--text-secondary);
+}
+
+.btn-pomo.secondary-action:hover:not(:disabled) {
+    background: var(--border);
+    color: var(--text);
+    transform: rotate(-180deg);
+}
+
+.btn-pomo:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 768px) {
+    .pomodoro-section {
+        padding: 0 16px 24px;
+    }
+}
+
 /* ===== TASK ITEMS ===== */
 .tasks-list {
     display: flex;
@@ -562,6 +825,7 @@ input, select, textarea {
         opacity: 0;
         transform: translateY(8px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);
@@ -750,8 +1014,13 @@ input, select, textarea {
 }
 
 @keyframes fadeIn {
-    from { opacity: 0; }
-    to { opacity: 1; }
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
 }
 
 .empty-icon {
@@ -788,6 +1057,68 @@ input, select, textarea {
     color: #fff;
 }
 
+html,
+body {
+    height: 100%;
+}
+
+/* ===== GLOBAL LOADER ===== */
+.global-loader {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: var(--bg);
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    transition: opacity 0.5s ease, visibility 0.5s ease;
+}
+
+.global-loader.hidden {
+    opacity: 0;
+    visibility: hidden;
+}
+
+.loader-spinner {
+    width: 48px;
+    height: 48px;
+    border: 4px solid var(--border);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+}
+
+.loader-text {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text-secondary);
+    animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes pulse {
+
+    0%,
+    100% {
+        opacity: 0.6;
+    }
+
+    50% {
+        opacity: 1;
+    }
+}
+
+/* ===== TYPOGRAPHY ===== */
 /* ===== MODAL ===== */
 .modal-overlay {
     position: fixed;
@@ -1000,6 +1331,7 @@ input, select, textarea {
         opacity: 0;
         transform: translateY(12px) scale(0.95);
     }
+
     to {
         opacity: 1;
         transform: translateY(0) scale(1);
@@ -1011,6 +1343,7 @@ input, select, textarea {
         opacity: 1;
         transform: translateY(0) scale(1);
     }
+
     to {
         opacity: 0;
         transform: translateY(12px) scale(0.95);
@@ -1223,7 +1556,9 @@ input, select, textarea {
 }
 
 @keyframes spin {
-    to { transform: rotate(360deg); }
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 /* Auth Error */
@@ -1368,7 +1703,7 @@ input, select, textarea {
     }
 
     .top-bar {
-        padding: 0 16px;
+        padding: 10px 16px;
     }
 
     .page-title {
@@ -1389,8 +1724,14 @@ input, select, textarea {
         gap: 12px;
     }
 
-    .tasks-section {
+    .dashboard-bottom-grid {
+        grid-template-columns: 1fr;
         padding: 0 16px 24px;
+        gap: 32px;
+    }
+
+    .tasks-section {
+        padding: 0;
     }
 
     .tasks-header {
