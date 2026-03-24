@@ -32,6 +32,16 @@ let isRunning = false;
 let intervalId = null;
 let completedCycles = 0;
 
+function savePomodoroState() {
+    localStorage.setItem('todo-pomodoro-state', JSON.stringify({
+        mode,
+        timeLeft,
+        isRunning,
+        completedCycles,
+        lastTick: Date.now()
+    }));
+}
+
 const CIRCUMFERENCE = 452.39; 
 
 // Sweet notification chime
@@ -75,6 +85,8 @@ function updateUI() {
         const total = mode === 'focus' ? settings.focus * 60 : settings.break * 60;
         DOM.btnReset.disabled = timeLeft === total;
     }
+
+    savePomodoroState();
 }
 
 function switchMode() {
@@ -203,7 +215,46 @@ export async function initPomodoro(firestoreDb, uid) {
         }
     }
     
-    resetTimer();
+    // Restaurar el estado local del temporizador
+    try {
+        const savedStateStr = localStorage.getItem('todo-pomodoro-state');
+        if (savedStateStr) {
+            const savedState = JSON.parse(savedStateStr);
+            mode = savedState.mode || 'focus';
+            completedCycles = savedState.completedCycles || 0;
+            DOM.count.textContent = completedCycles;
+            
+            if (savedState.isRunning) {
+                const elapsedSeconds = Math.floor((Date.now() - savedState.lastTick) / 1000);
+                timeLeft = savedState.timeLeft - elapsedSeconds;
+                
+                if (timeLeft <= 0) {
+                    timeLeft = 0;
+                    isRunning = false;
+                } else {
+                    isRunning = true;
+                    intervalId = setInterval(() => {
+                        timeLeft--;
+                        if (timeLeft < 0) {
+                            switchMode();
+                        } else {
+                            updateUI();
+                        }
+                    }, 1000);
+                }
+            } else {
+                timeLeft = savedState.timeLeft;
+                isRunning = false;
+            }
+            updateUI();
+        } else {
+            resetTimer();
+        }
+    } catch (e) {
+        console.warn("[Pomodoro] Could not load saved local state:", e);
+        resetTimer();
+    }
+    
     console.log("[Pomodoro] Initialization complete.");
 }
 
@@ -217,5 +268,6 @@ export function clearPomodoro() {
     mode = 'focus';
     completedCycles = 0;
     DOM.count.textContent = '0';
+    localStorage.removeItem('todo-pomodoro-state');
     resetTimer();
 }

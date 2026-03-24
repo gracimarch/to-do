@@ -644,6 +644,8 @@ function showToast(message, icon = '<i class="fa-solid fa-check-circle"></i>') {
 function setView(view) {
     currentView = view;
     currentFilter = 'all';
+    
+    localStorage.setItem('todo-view', view);
 
     // Update active nav
     $$('.nav-item').forEach((item) => {
@@ -884,6 +886,10 @@ window.initApp = async function (firestore, userId, userName, userEmail, userThe
     } catch (e) {
         console.error("Error loading calendar: ", e);
     }
+    
+    // Restaurar vista previa almacenada o usar 'today'
+    const savedView = localStorage.getItem('todo-view') || 'today';
+    setView(savedView);
 
     // Ocultar pantalla de carga global
     const globalLoader = document.getElementById('global-loader');
