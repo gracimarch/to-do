@@ -219,7 +219,8 @@
                     // Guardar el nombre en Firestore
                     await setDoc(doc(db, "usuarios", userCredential.user.uid), {
                         nombre: name,
-                        email: email
+                        email: email,
+                        tema: 'theme-green'
                     });
                 }
                 // Redirect manually after completion

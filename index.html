@@ -86,6 +86,10 @@
             <div class="motivational-quote" id="motivational-quote">
                 <p class="quote-text">"El éxito es la suma de pequeños esfuerzos repetidos día tras día."</p>
             </div>
+            <button class="sidebar-settings-btn" id="btn-preferences" aria-label="Configuración">
+                <span class="sidebar-settings-icon"><i class="fa-solid fa-gear"></i></span>
+                <span>Configuración</span>
+            </button>
             <button class="sidebar-logout" id="btn-logout" onclick="logoutUser()">
                 <span class="sidebar-logout-icon"><i class="fa-solid fa-arrow-right-from-bracket"></i></span>
                 <span>Cerrar sesión</span>
@@ -306,6 +310,98 @@
                     <button type="submit" class="btn btn-save" id="btn-pomodoro-save">Guardar tiempos</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    <!-- ===== PREFERENCES MODAL ===== -->
+    <div class="modal-overlay" id="preferences-modal-overlay">
+        <div class="modal" id="preferences-modal" role="dialog" aria-modal="true">
+            <div class="modal-header">
+                <h2 class="modal-title">Configuración</h2>
+                <button class="modal-close" id="preferences-modal-close" aria-label="Cerrar">✕</button>
+            </div>
+            <div class="modal-form" id="preferences-form-body">
+                <!-- Personal Info -->
+                <div class="prefs-section">
+                    <div class="prefs-section-title">Información personal</div>
+                    <div class="form-group">
+                        <label for="pref-name" class="form-label">Nombre</label>
+                        <input type="text" id="pref-name" class="form-input" placeholder="Tu nombre" maxlength="30" autocomplete="off">
+                    </div>
+                    <div class="form-group" style="margin-top: 14px;">
+                        <label class="form-label">Email</label>
+                        <div class="prefs-email" id="pref-email">—</div>
+                    </div>
+                </div>
+
+                <!-- Theme Picker -->
+                <div class="prefs-section">
+                    <div class="prefs-section-title">Tema de la app</div>
+                    <div class="theme-picker" id="theme-picker">
+                        <button class="theme-swatch active" data-theme="theme-green" type="button">
+                            <div class="swatch-colors">
+                                <span class="swatch-color" style="background: #4a7c6f;"></span>
+                                <span class="swatch-color" style="background: #6aaa97;"></span>
+                            </div>
+                            <span class="swatch-label">Verde</span>
+                        </button>
+                        <button class="theme-swatch" data-theme="theme-blue" type="button">
+                            <div class="swatch-colors">
+                                <span class="swatch-color" style="background: #4a7cb2;"></span>
+                                <span class="swatch-color" style="background: #6a9fd4;"></span>
+                            </div>
+                            <span class="swatch-label">Azul</span>
+                        </button>
+                        <button class="theme-swatch" data-theme="theme-pink" type="button">
+                            <div class="swatch-colors">
+                                <span class="swatch-color" style="background: #c47a9a;"></span>
+                                <span class="swatch-color" style="background: #d99ab5;"></span>
+                            </div>
+                            <span class="swatch-label">Rosa</span>
+                        </button>
+                        <button class="theme-swatch" data-theme="theme-beige" type="button">
+                            <div class="swatch-colors">
+                                <span class="swatch-color" style="background: #a08060;"></span>
+                                <span class="swatch-color" style="background: #c0a080;"></span>
+                            </div>
+                            <span class="swatch-label">Beige</span>
+                        </button>
+                        <button class="theme-swatch" data-theme="theme-dark" type="button">
+                            <div class="swatch-colors">
+                                <span class="swatch-color" style="background: #121518;"></span>
+                                <span class="swatch-color" style="background: #6aaa97;"></span>
+                            </div>
+                            <span class="swatch-label">Oscuro</span>
+                        </button>
+                        <button class="theme-swatch" data-theme="theme-purple" type="button">
+                            <div class="swatch-colors">
+                                <span class="swatch-color" style="background: #7c5cbf;"></span>
+                                <span class="swatch-color" style="background: #9b7ed8;"></span>
+                            </div>
+                            <span class="swatch-label">Violeta</span>
+                        </button>
+                        <button class="theme-swatch" data-theme="theme-coral" type="button">
+                            <div class="swatch-colors">
+                                <span class="swatch-color" style="background: #d97856;"></span>
+                                <span class="swatch-color" style="background: #e69a7e;"></span>
+                            </div>
+                            <span class="swatch-label">Coral</span>
+                        </button>
+                        <button class="theme-swatch" data-theme="theme-mint" type="button">
+                            <div class="swatch-colors">
+                                <span class="swatch-color" style="background: #4abfa0;"></span>
+                                <span class="swatch-color" style="background: #6ed8ba;"></span>
+                            </div>
+                            <span class="swatch-label">Menta</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-actions" style="padding: 0;">
+                    <button type="button" class="btn btn-cancel" id="btn-prefs-cancel">Cancelar</button>
+                    <button type="button" class="btn btn-save" id="btn-prefs-save">Guardar cambios</button>
+                </div>
+            </div>
         </div>
     </div>
 

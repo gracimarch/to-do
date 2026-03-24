@@ -1,6 +1,6 @@
 /* ===== DESIGN TOKENS ===== */
 :root {
-    /* Colores principales */
+    /* Colores principales (tema verde por defecto) */
     --primary: #4a7c6f;
     --primary-light: #6aaa97;
     --primary-lighter: #e8f5f0;
@@ -53,4 +53,181 @@
     /* Transiciones */
     --transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
     --transition-slow: 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== TEMA: VERDE NATURA (default) ===== */
+body.theme-green {
+    --primary: #4a7c6f;
+    --primary-light: #6aaa97;
+    --primary-lighter: #e8f5f0;
+    --primary-dark: #3a6259;
+    --accent: #5b8fb9;
+    --accent-light: #89b4d4;
+    --accent-lighter: #e3f0fa;
+    --bg: #f5f3ef;
+    --bg-card: #ffffff;
+    --bg-sidebar: #2c3e3a;
+    --bg-sidebar-hover: #3a524c;
+    --bg-sidebar-active: #4a7c6f;
+    --text: #2d3436;
+    --text-secondary: #636e72;
+    --text-muted: #a0a8ab;
+    --border: #e0ddd8;
+    --border-light: #eae7e2;
+}
+
+/* ===== TEMA: AZUL CIELO ===== */
+body.theme-blue {
+    --primary: #4a7cb2;
+    --primary-light: #6a9fd4;
+    --primary-lighter: #e3eef8;
+    --primary-dark: #3a6290;
+    --accent: #5bb4b9;
+    --accent-light: #89d4d8;
+    --accent-lighter: #e3f5f6;
+    --bg: #f0f4f8;
+    --bg-card: #ffffff;
+    --bg-sidebar: #2c3650;
+    --bg-sidebar-hover: #3a4a68;
+    --bg-sidebar-active: #4a7cb2;
+    --text: #2d3436;
+    --text-secondary: #5a6872;
+    --text-muted: #9aa8b2;
+    --border: #d8e0ea;
+    --border-light: #e6ecf2;
+}
+
+/* ===== TEMA: ROSA SUAVE ===== */
+body.theme-pink {
+    --primary: #c47a9a;
+    --primary-light: #d99ab5;
+    --primary-lighter: #fce8f0;
+    --primary-dark: #a4607e;
+    --accent: #b98abf;
+    --accent-light: #d1aad6;
+    --accent-lighter: #f5e8f7;
+    --bg: #faf5f7;
+    --bg-card: #ffffff;
+    --bg-sidebar: #4a2e3e;
+    --bg-sidebar-hover: #5e3d52;
+    --bg-sidebar-active: #c47a9a;
+    --text: #3d2a33;
+    --text-secondary: #7a5f6b;
+    --text-muted: #b8a0aa;
+    --border: #ecdde4;
+    --border-light: #f4e8ee;
+}
+
+/* ===== TEMA: BEIGE CÁLIDO ===== */
+body.theme-beige {
+    --primary: #a08060;
+    --primary-light: #c0a080;
+    --primary-lighter: #f5ede4;
+    --primary-dark: #806040;
+    --accent: #b0926a;
+    --accent-light: #d0b89a;
+    --accent-lighter: #f8f0e6;
+    --bg: #f8f4ee;
+    --bg-card: #fffcf8;
+    --bg-sidebar: #3e3428;
+    --bg-sidebar-hover: #544a3c;
+    --bg-sidebar-active: #a08060;
+    --text: #3a3028;
+    --text-secondary: #7a6e60;
+    --text-muted: #b0a898;
+    --border: #e6ddd0;
+    --border-light: #f0e8dc;
+}
+
+/* ===== TEMA: MODO OSCURO ===== */
+body.theme-dark {
+    --primary: #6aaa97;
+    --primary-light: #82c4ae;
+    --primary-lighter: #1e2e2a;
+    --primary-dark: #4a8a77;
+    --accent: #6ab0e0;
+    --accent-light: #8ac8f0;
+    --accent-lighter: #1a2836;
+    --bg: #121518;
+    --bg-card: #1a1e24;
+    --bg-sidebar: #0e1014;
+    --bg-sidebar-hover: #1e2228;
+    --bg-sidebar-active: #2a3a36;
+    --text: #e8e6e2;
+    --text-secondary: #a0a4a8;
+    --text-muted: #6a6e72;
+    --text-on-dark: #e8e6e2;
+    --text-on-primary: #ffffff;
+    --border: #2a2e34;
+    --border-light: #22262c;
+    --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.2);
+    --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.3);
+    --shadow-lg: 0 8px 30px rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.2);
+    --success: #5aad6a;
+    --warning: #d4a840;
+    --danger: #d05858;
+}
+
+/* ===== TEMA: VIOLETA ===== */
+body.theme-purple {
+    --primary: #7c5cbf;
+    --primary-light: #9b7ed8;
+    --primary-lighter: #ede6f8;
+    --primary-dark: #6244a0;
+    --accent: #a06cb8;
+    --accent-light: #c09ad0;
+    --accent-lighter: #f2e8f6;
+    --bg: #f5f2fa;
+    --bg-card: #ffffff;
+    --bg-sidebar: #2e2446;
+    --bg-sidebar-hover: #3e345c;
+    --bg-sidebar-active: #7c5cbf;
+    --text: #2e2440;
+    --text-secondary: #6a5e80;
+    --text-muted: #a098b2;
+    --border: #ddd6ea;
+    --border-light: #eae4f2;
+}
+
+/* ===== TEMA: CORAL ===== */
+body.theme-coral {
+    --primary: #d97856;
+    --primary-light: #e69a7e;
+    --primary-lighter: #fdeee8;
+    --primary-dark: #b86040;
+    --accent: #e0a060;
+    --accent-light: #f0c090;
+    --accent-lighter: #fdf4e8;
+    --bg: #faf6f2;
+    --bg-card: #ffffff;
+    --bg-sidebar: #422e28;
+    --bg-sidebar-hover: #5a403a;
+    --bg-sidebar-active: #d97856;
+    --text: #3a2820;
+    --text-secondary: #7a6660;
+    --text-muted: #b0a098;
+    --border: #e8ddd6;
+    --border-light: #f2e8e2;
+}
+
+/* ===== TEMA: MENTA ===== */
+body.theme-mint {
+    --primary: #4abfa0;
+    --primary-light: #6ed8ba;
+    --primary-lighter: #e4f8f2;
+    --primary-dark: #38a088;
+    --accent: #4ab0d0;
+    --accent-light: #6ecce8;
+    --accent-lighter: #e4f4fa;
+    --bg: #f0f8f5;
+    --bg-card: #ffffff;
+    --bg-sidebar: #1e3630;
+    --bg-sidebar-hover: #2e4a42;
+    --bg-sidebar-active: #4abfa0;
+    --text: #1e3630;
+    --text-secondary: #4a6e64;
+    --text-muted: #8ab0a4;
+    --border: #d0e8e0;
+    --border-light: #e0f0ea;
 }

@@ -20,6 +20,7 @@ async function loadFirestore() {
         where: mod.where,
         getDocs: mod.getDocs,
         orderBy: mod.orderBy,
+        setDoc: mod.setDoc,
     };
     return firestoreMethods;
 }
@@ -95,6 +96,16 @@ const DOM = {
 
     toastContainer: $('#toast-container'),
     motivationalQuote: $('#motivational-quote'),
+
+    // Preferences modal
+    prefsModalOverlay: $('#preferences-modal-overlay'),
+    prefsModalClose: $('#preferences-modal-close'),
+    prefName: $('#pref-name'),
+    prefEmail: $('#pref-email'),
+    themePicker: $('#theme-picker'),
+    btnPrefsCancel: $('#btn-prefs-cancel'),
+    btnPrefsSave: $('#btn-prefs-save'),
+    btnPreferences: $('#btn-preferences'),
 };
 
 // ===== STATE =====
@@ -103,6 +114,55 @@ let currentView = 'today';
 let currentFilter = 'all';
 let taskToDelete = null;
 let calendarMethods = null;
+
+// Current theme and user email
+let currentTheme = 'theme-green';
+let currentUserEmail = '';
+
+// ===== THEME SYSTEM =====
+
+/** Valid themes list */
+const VALID_THEMES = [
+    'theme-green', 'theme-blue', 'theme-pink', 'theme-beige',
+    'theme-dark', 'theme-purple', 'theme-coral', 'theme-mint'
+];
+
+/**
+ * Aplica un tema visual al body y lo guarda en localStorage.
+ * @param {string} themeId - ID del tema (ej: 'theme-blue')
+ */
+function applyTheme(themeId) {
+    if (!VALID_THEMES.includes(themeId)) themeId = 'theme-green';
+    
+    // Quitar todos los temas
+    VALID_THEMES.forEach(t => document.body.classList.remove(t));
+    
+    // Aplicar el nuevo tema
+    document.body.classList.add(themeId);
+    currentTheme = themeId;
+    
+    // Guardar en localStorage para carga rápida
+    localStorage.setItem('todo-theme', themeId);
+    
+    // Actualizar swatches activos en el picker
+    updateThemePickerUI(themeId);
+}
+
+/** Actualiza la UI del theme picker para mostrar el tema activo */
+function updateThemePickerUI(themeId) {
+    if (!DOM.themePicker) return;
+    DOM.themePicker.querySelectorAll('.theme-swatch').forEach(sw => {
+        sw.classList.toggle('active', sw.dataset.theme === themeId);
+    });
+}
+
+// Aplicar tema desde localStorage inmediatamente (antes de que cargue Firestore)
+(function () {
+    const savedTheme = localStorage.getItem('todo-theme');
+    if (savedTheme && VALID_THEMES.includes(savedTheme)) {
+        document.body.classList.add(savedTheme);
+    }
+})();
 
 // Firebase references (set by auth.js via initApp)
 let db = null;
@@ -458,6 +518,60 @@ function updateQuote() {
     DOM.motivationalQuote.querySelector('.quote-text').innerHTML = randomQuote;
 }
 
+// ===== PREFERENCES MODAL =====
+
+function openPreferencesModal() {
+    // Llenar datos actuales
+    DOM.prefName.value = currentUserName || '';
+    DOM.prefEmail.textContent = currentUserEmail || '—';
+    updateThemePickerUI(currentTheme);
+    
+    showModal(DOM.prefsModalOverlay);
+    closeSidebar();
+    setTimeout(() => DOM.prefName.focus(), 200);
+}
+
+function closePreferencesModal() {
+    hideModal(DOM.prefsModalOverlay);
+}
+
+async function savePreferences() {
+    if (!db || !currentUserId) return;
+    
+    DOM.btnPrefsSave.classList.add('loading');
+    DOM.btnPrefsSave.disabled = true;
+    
+    const newName = DOM.prefName.value.trim() || 'Usuario';
+    
+    // Obtener el tema seleccionado del picker
+    const activeSwatch = DOM.themePicker.querySelector('.theme-swatch.active');
+    const newTheme = activeSwatch ? activeSwatch.dataset.theme : currentTheme;
+    
+    try {
+        const fs = await loadFirestore();
+        await fs.updateDoc(fs.doc(db, 'usuarios', currentUserId), {
+            nombre: newName,
+            tema: newTheme,
+        });
+        
+        // Actualizar estado local
+        currentUserName = newName;
+        applyTheme(newTheme);
+        
+        // Actualizar la UI del saludo
+        updateGreeting();
+        
+        closePreferencesModal();
+        showToast('Preferencias guardadas', '<i class="fa-solid fa-check"></i>');
+    } catch (error) {
+        console.error('Error saving preferences:', error);
+        showToast('Error al guardar preferencias', '<i class="fa-solid fa-circle-xmark"></i>');
+    } finally {
+        DOM.btnPrefsSave.classList.remove('loading');
+        DOM.btnPrefsSave.disabled = false;
+    }
+}
+
 function renderAll() {
     updateGreeting();
     updatePageInfo();
@@ -628,6 +742,9 @@ function initEventListeners() {
     DOM.taskForm.addEventListener('submit', async (e) => {
         e.preventDefault();
 
+        DOM.btnSave.classList.add('loading');
+        DOM.btnSave.disabled = true;
+
         const data = {
             title: DOM.taskTitleInput.value,
             description: DOM.taskDescInput.value,
@@ -637,15 +754,22 @@ function initEventListeners() {
 
         const editId = DOM.taskIdInput.value;
 
-        if (editId) {
-            await updateTask(editId, data);
-            showToast('Tarea actualizada', '<i class="fa-solid fa-pen"></i>');
-        } else {
-            await addTask(data);
-            showToast('¡Tarea agregada!', '<i class="fa-regular fa-star"></i>');
+        try {
+            if (editId) {
+                await updateTask(editId, data);
+                showToast('Tarea actualizada', '<i class="fa-solid fa-pen"></i>');
+            } else {
+                await addTask(data);
+                showToast('¡Tarea agregada!', '<i class="fa-regular fa-star"></i>');
+            }
+            hideModal(DOM.modalOverlay);
+        } catch (error) {
+            console.error('Error guardando la tarea:', error);
+            showToast('Error al guardar la tarea', '<i class="fa-solid fa-circle-xmark"></i>');
+        } finally {
+            DOM.btnSave.classList.remove('loading');
+            DOM.btnSave.disabled = false;
         }
-
-        hideModal(DOM.modalOverlay);
     });
 
     // Filter pills
@@ -684,6 +808,7 @@ function initEventListeners() {
         if (e.key === 'Escape') {
             hideModal(DOM.modalOverlay);
             hideModal(DOM.deleteModalOverlay);
+            hideModal(DOM.prefsModalOverlay);
             closeSidebar();
         }
 
@@ -692,6 +817,25 @@ function initEventListeners() {
             e.preventDefault();
             openAddModal();
         }
+    });
+
+    // Preferences modal
+    DOM.btnPreferences.addEventListener('click', openPreferencesModal);
+    DOM.prefsModalClose.addEventListener('click', closePreferencesModal);
+    DOM.btnPrefsCancel.addEventListener('click', closePreferencesModal);
+    DOM.prefsModalOverlay.addEventListener('click', (e) => {
+        if (e.target === DOM.prefsModalOverlay) closePreferencesModal();
+    });
+    DOM.btnPrefsSave.addEventListener('click', savePreferences);
+
+    // Theme picker: preview on click (antes de guardar)
+    DOM.themePicker.querySelectorAll('.theme-swatch').forEach(swatch => {
+        swatch.addEventListener('click', () => {
+            DOM.themePicker.querySelectorAll('.theme-swatch').forEach(s => s.classList.remove('active'));
+            swatch.classList.add('active');
+            // Preview inmediato del tema
+            applyTheme(swatch.dataset.theme);
+        });
     });
 }
 
@@ -704,10 +848,16 @@ function initEventListeners() {
  * @param {string} userId - UID del usuario autenticado
  * @param {string} userName - Nombre del usuario a mostrar
  */
-window.initApp = async function (firestore, userId, userName) {
+window.initApp = async function (firestore, userId, userName, userEmail, userTheme) {
     db = firestore;
     currentUserId = userId;
     currentUserName = userName || 'Usuario';
+    currentUserEmail = userEmail || '';
+    
+    // Aplicar tema del usuario (desde Firestore)
+    if (userTheme) {
+        applyTheme(userTheme);
+    }
 
     updateQuote();
     initEventListeners();
@@ -751,4 +901,8 @@ window.clearApp = function () {
     tasks = [];
     currentUserId = null;
     db = null;
+    currentUserEmail = '';
 };
+
+// Exponer applyTheme globalmente para auth.js
+window.applyTheme = applyTheme;

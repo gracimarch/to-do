@@ -34,36 +34,40 @@ onAuthStateChanged(auth, async (user) => {
         // Usuario autenticado → inicializar la app con Firestore
         console.log('Usuario autenticado:', user.email);
 
-        // Obtener el nombre del usuario desde Firestore
+        // Obtener datos del usuario desde Firestore
         let userName = 'Usuario';
+        let userTheme = 'theme-green';
         try {
             const userDocRef = doc(db, 'usuarios', user.uid);
             const userDocSnap = await getDoc(userDocRef);
 
             if (userDocSnap.exists()) {
-                userName = userDocSnap.data().nombre || userName;
+                const userData = userDocSnap.data();
+                userName = userData.nombre || 'Usuario';
+                userTheme = userData.tema || 'theme-green';
             } else {
-                // Manejo de compatibilidad (usuario antiguo sin doc)
-                if (user.email === 'gracianamarch1@gmail.com') {
-                    userName = 'Graci';
-                } else {
-                    // Fallback a la primera parte del email
-                    const namePart = user.email.split('@')[0];
-                    userName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
-                }
+                // Usuario nuevo sin documento → crear con valores por defecto
+                const namePart = user.email.split('@')[0];
+                userName = namePart.charAt(0).toUpperCase() + namePart.slice(1);
 
                 // Guardar para futuras sesiones
                 await setDoc(userDocRef, {
                     nombre: userName,
-                    email: user.email
+                    email: user.email,
+                    tema: 'theme-green'
                 });
             }
         } catch (error) {
             console.error('Error al obtener el nombre de usuario:', error);
         }
 
+        // Aplicar tema inmediatamente (antes de que initApp cargue todo)
+        if (typeof window.applyTheme === 'function') {
+            window.applyTheme(userTheme);
+        }
+
         if (typeof window.initApp === 'function') {
-            window.initApp(db, user.uid, userName);
+            window.initApp(db, user.uid, userName, user.email, userTheme);
         }
         try {
             initPomodoro(db, user.uid);

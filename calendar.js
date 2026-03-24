@@ -1,5 +1,5 @@
 /* ====================================================
-   EstudioPlan · Calendar Module
+   To Do · Calendar Module
    Maneja la lógica, renderizado e interacción del calendario mensual
    ==================================================== */
 
@@ -8,7 +8,7 @@ let currentDate = new Date(); // Fecha que determina mes y año expuesto
 let today = new Date();       // Fecha actual real
 let allTasks = [];
 let reRenderTasksCallback = null;
-let updateDependenciesCallback = null; 
+let updateDependenciesCallback = null;
 
 // Nombres de los meses y días
 const MONTH_NAMES = [
@@ -35,7 +35,7 @@ export function initCalendar(tasks, callbacks) {
 
     injectCalendarHTML();
     injectModalHTML();
-    
+
     // Setup listeners
     document.getElementById('calendar-prev')?.addEventListener('click', () => changeMonth(-1));
     document.getElementById('calendar-next')?.addEventListener('click', () => changeMonth(1));
@@ -58,7 +58,7 @@ export function updateCalendarTasks(tasks) {
 // ==========================================
 function injectCalendarHTML() {
     const mainContent = document.getElementById('main-content');
-    
+
     // Si ya existe, no lo creamos de nuevo
     if (document.getElementById('calendar-section')) return;
 
@@ -71,8 +71,8 @@ function injectCalendarHTML() {
                     </div>
                     <div class="calendar-actions">
                         <button class="cal-btn" id="cal-btn-today">Hoy</button>
-                        <button class="cal-btn cal-nav-btn" id="calendar-prev" aria-label="Mes anterior">&lt;</button>
-                        <button class="cal-btn cal-nav-btn" id="calendar-next" aria-label="Mes siguiente">&gt;</button>
+                        <button class="cal-btn cal-nav-btn" id="calendar-prev" aria-label="Mes anterior"><i class="fa-solid fa-chevron-left"></i></button>
+                        <button class="cal-btn cal-nav-btn" id="calendar-next" aria-label="Mes siguiente"><i class="fa-solid fa-chevron-right"></i></button>
                     </div>
                 </div>
                 <div class="calendar-grid">
@@ -144,14 +144,14 @@ function renderCalendar() {
 
     const firstDayIndex = new Date(year, month, 1).getDay(); // 0(Dom) a 6(Sab)
     const lastDateObj = new Date(year, month + 1, 0);
-    const lastDate = lastDateObj.getDate(); 
-    
+    const lastDate = lastDateObj.getDate();
+
     // Cabecera
     document.getElementById('calendar-month-year').textContent = `${MONTH_NAMES[month]} ${year}`;
 
     const daysContainer = document.getElementById('calendar-days');
     if (!daysContainer) return;
-    
+
     let daysHTML = '';
 
     // Espacios vacíos del inicio del mes
@@ -170,14 +170,14 @@ function renderCalendar() {
         const dateString = `${yStr}-${mStr}-${dStr}`;
 
         // Chequear si es hoy
-        const isToday = 
-            today.getDate() === i && 
-            today.getMonth() === month && 
+        const isToday =
+            today.getDate() === i &&
+            today.getMonth() === month &&
             today.getFullYear() === year;
 
         // Buscar tareas para esta fecha
         const dayTasks = allTasks.filter(t => t.date === dateString);
-        
+
         let indicatorsHTML = '';
         if (dayTasks.length > 0) {
             const MAX_PILLS = 3;
@@ -190,13 +190,13 @@ function renderCalendar() {
 
             const visibleTasks = sortedTasks.slice(0, MAX_PILLS);
             const hiddenCount = sortedTasks.length - MAX_PILLS;
-            
+
             const pills = visibleTasks.map(t => {
                 const statusClass = t.completed ? 'completed' : `priority-${t.priority}`;
                 const safeTitle = t.title.replace(/</g, "&lt;").replace(/>/g, "&gt;");
                 return `<div class="cal-task-pill ${statusClass}" title="${safeTitle}">${safeTitle}</div>`;
             }).join('');
-            
+
             const morePill = hiddenCount > 0 ? `<div class="cal-task-pill more-pill">+${hiddenCount} más</div>` : '';
             indicatorsHTML = `<div class="cal-pills-container">\n${pills}\n${morePill}</div>`;
         }
@@ -246,7 +246,7 @@ function renderUpcomingTasks() {
 
     // Filter pending tasks from today onwards
     let upcoming = allTasks.filter(t => !t.completed && t.date >= todayStr);
-    
+
     // Sort by date, then priority
     const P_ORDER = { high: 0, medium: 1, low: 2 };
     upcoming.sort((a, b) => {
@@ -275,7 +275,7 @@ function renderUpcomingTasks() {
         else if (task.date === tomorrowStr) groupTitle = 'Mañana';
         else {
             const parts = task.date.split('-');
-            const dObj = new Date(parts[0], parts[1]-1, parts[2]);
+            const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
             const cap = str => str.charAt(0).toUpperCase() + str.slice(1);
             groupTitle = cap(dObj.toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' }).replace('.', ''));
         }
@@ -286,7 +286,7 @@ function renderUpcomingTasks() {
         }
 
         const safeTitle = task.title.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        const formattedDate = new Date(task.date + 'T12:00:00').toLocaleDateString('es-AR', { month: 'short', day:'2-digit' });
+        const formattedDate = new Date(task.date + 'T12:00:00').toLocaleDateString('es-AR', { month: 'short', day: '2-digit' });
 
         html += `
             <div class="cal-upcoming-card priority-${task.priority}" title="Ver tareas del día" data-date="${task.date}">
@@ -305,7 +305,7 @@ function renderUpcomingTasks() {
             // Ir al mes correspondiente al hacer click puede ser util pero para mantener simple,
             // si cambiamos currentDate y llamamos renderCalendar reseteamos la vista:
             const parts = card.dataset.date.split('-');
-            currentDate = new Date(parts[0], parts[1]-1, 1);
+            currentDate = new Date(parts[0], parts[1] - 1, 1);
             renderCalendar(); // esto actualiza la grilla de fondo al mes de la tarea
             openDayModal(card.dataset.date);
         });
@@ -319,20 +319,20 @@ let currentDayOpened = null;
 
 function openDayModal(dateString) {
     currentDayOpened = dateString;
-    
+
     // Formatear titulo amigable
     const parts = dateString.split('-');
-    const dObj = new Date(parts[0], parts[1]-1, parts[2]);
+    const dObj = new Date(parts[0], parts[1] - 1, parts[2]);
     const formattedTitle = dObj.toLocaleDateString('es-AR', {
-        weekday: 'long', 
-        day: 'numeric', 
+        weekday: 'long',
+        day: 'numeric',
         month: 'long'
     });
-    
+
     document.getElementById('calendar-day-modal-title').textContent = formattedTitle.charAt(0).toUpperCase() + formattedTitle.slice(1);
-    
+
     renderDayModalTasks();
-    
+
     DOM_CALENDAR.modal.classList.add('active');
     document.body.style.overflow = 'hidden';
 
@@ -360,9 +360,9 @@ function closeDayModal() {
 function renderDayModalTasks() {
     if (!currentDayOpened) return;
     const taskListDiv = document.getElementById('calendar-day-tasks-list');
-    
+
     const dayTasks = allTasks.filter(t => t.date === currentDayOpened);
-    
+
     // Ordenar: primero no completadas, luego prioridad Alta, Media, Baja
     const P_ORDER = { high: 0, medium: 1, low: 2 };
     dayTasks.sort((a, b) => {
@@ -386,10 +386,10 @@ function renderDayModalTasks() {
         // Aprovechamos los mismos estilos del listado principal
         const completedClass = task.completed ? 'completed' : '';
         const priorityLabels = { low: 'Baja', medium: 'Media', high: 'Alta' };
-        
+
         // Función auxiliar inline (equivalente al escapeHtml pero simple)
         const safeTitle = task.title.replace(/</g, "&lt;").replace(/>/g, "&gt;");
-        
+
         html += `
             <div class="task-item priority-${task.priority} ${completedClass}" style="animation: none;">
                 <div class="task-checkbox cal-modal-checkbox" data-id="${task.id}">
