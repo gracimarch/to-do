@@ -55,6 +55,7 @@ const DOM = {
     sidebar: $('#sidebar'),
     sidebarClose: $('#sidebar-close'),
     sidebarOverlay: $('#sidebar-overlay'),
+    sidebarToggleCollapse: $('#sidebar-toggle-collapse'),
     menuToggle: $('#menu-toggle'),
     mainContent: $('#main-content'),
 
@@ -161,6 +162,11 @@ function updateThemePickerUI(themeId) {
     const savedTheme = localStorage.getItem('todo-theme');
     if (savedTheme && VALID_THEMES.includes(savedTheme)) {
         document.body.classList.add(savedTheme);
+    }
+    
+    // Aplicar estado de la barra lateral (colapsada/abierta)
+    if (localStorage.getItem('sidebar-collapsed') === 'true') {
+        document.body.classList.add('sidebar-collapsed');
     }
 })();
 
@@ -720,6 +726,14 @@ function initEventListeners() {
     DOM.menuToggle.addEventListener('click', openSidebar);
     DOM.sidebarClose.addEventListener('click', closeSidebar);
     DOM.sidebarOverlay.addEventListener('click', closeSidebar);
+
+    // Sidebar collapse (desktop)
+    if (DOM.sidebarToggleCollapse) {
+        DOM.sidebarToggleCollapse.addEventListener('click', () => {
+            const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
+            localStorage.setItem('sidebar-collapsed', isCollapsed);
+        });
+    }
 
     // Add task buttons
     DOM.btnAddTask.addEventListener('click', openAddModal);

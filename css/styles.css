@@ -59,7 +59,7 @@ textarea {
     display: flex;
     flex-direction: column;
     z-index: 100;
-    transition: background-color 0.4s ease, color 0.4s ease, transform var(--transition);
+    transition: background-color 0.4s ease, color 0.4s ease, transform var(--transition), width var(--transition);
 }
 
 .sidebar-header {
@@ -191,6 +191,7 @@ textarea {
     min-height: 100vh;
     display: flex;
     flex-direction: column;
+    transition: margin-left var(--transition);
 }
 
 /* ===== TOP BAR ===== */
@@ -2254,4 +2255,85 @@ body {
     font-size: 16px;
     min-width: 24px;
     text-align: center;
+}
+
+/* ===== SIDEBAR COLLAPSED ===== */
+body.sidebar-collapsed {
+    --sidebar-width: 80px;
+}
+
+body.sidebar-collapsed .logo-text,
+body.sidebar-collapsed .nav-label,
+body.sidebar-collapsed .motivational-quote,
+body.sidebar-collapsed .sidebar-footer span:not([class*="-icon"]) {
+    display: none;
+}
+
+body.sidebar-collapsed .sidebar-header {
+    justify-content: center;
+    padding: 24px 0 20px;
+    flex-direction: column;
+    gap: 16px;
+}
+
+body.sidebar-collapsed .logo {
+    justify-content: center;
+    gap: 0;
+}
+
+body.sidebar-collapsed .logo-icon {
+    font-size: 26px;
+}
+
+body.sidebar-collapsed .nav-item {
+    justify-content: center;
+    padding: 12px 0;
+}
+
+body.sidebar-collapsed .nav-icon {
+    margin: 0;
+    font-size: 20px;
+}
+
+body.sidebar-collapsed .sidebar-footer {
+    padding: 20px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+body.sidebar-collapsed .sidebar-settings-btn,
+body.sidebar-collapsed .sidebar-logout {
+    justify-content: center;
+    padding: 12px 0;
+    width: 60px;
+    margin-top: 0;
+}
+
+.sidebar-toggle-collapse {
+    color: var(--text-muted);
+    font-size: 16px;
+    padding: 6px;
+    transition: all var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    background: none;
+    border: none;
+}
+
+.sidebar-toggle-collapse:hover {
+    color: var(--text-on-dark);
+}
+
+body.sidebar-collapsed .sidebar-toggle-collapse i {
+    transform: rotate(180deg);
+}
+
+@media (max-width: 768px) {
+    .sidebar-toggle-collapse {
+        display: none !important;
+    }
 }

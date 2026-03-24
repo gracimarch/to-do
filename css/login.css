@@ -15,7 +15,7 @@
 /* Hero Panel (left side) */
 .login-hero {
     flex: 1;
-    background: linear-gradient(145deg, var(--bg-sidebar) 0%, var(--sidebar-darkest) 100%);
+    background: linear-gradient(145deg, var(--bg-sidebar) 0%, var(--primary-dark) 100%);
     color: var(--text-on-dark);
     display: flex;
     align-items: center;
@@ -46,10 +46,7 @@
     font-family: var(--font-display);
     font-size: 26px;
     font-weight: 700;
-    background: linear-gradient(135deg, var(--primary-glow), var(--accent-light));
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
+    color: var(--text-on-dark);
 }
 
 .login-hero-heading {
@@ -120,7 +117,7 @@
 .deco-circle-3 {
     width: 120px;
     height: 120px;
-    background: var(--primary-glow);
+    background: var(--primary);
     bottom: 30%;
     right: 15%;
     animation: float 4s ease-in-out infinite;
