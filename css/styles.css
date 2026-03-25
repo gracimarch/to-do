@@ -2080,18 +2080,58 @@ body {
     line-height: 1.5;
     color: #444;
     outline: none;
-    overflow: hidden;
+    overflow-y: auto;
 }
 
-.note-content::placeholder {
+.note-content:empty:before {
+    content: attr(data-placeholder);
     color: rgba(68, 68, 68, 0.4);
+    pointer-events: none;
+}
+
+.note-content ul {
+    margin: 4px 0 4px 0;
+    padding-left: 20px;
+}
+
+.note-content li {
+    margin-bottom: 2px;
+}
+
+/* Editor Toolbar */
+.note-toolbar {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+}
+
+.tool-btn {
+    background: transparent;
+    border: none;
+    color: rgba(0, 0, 0, 0.5);
+    width: 28px;
+    height: 28px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+.tool-btn:hover {
+    color: rgba(0, 0, 0, 0.85);
+    background: rgba(255, 255, 255, 0.6);
 }
 
 .note-footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-top: 12px;
+    margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px rgba(0,0,0,0.06) dashed;
     opacity: 0;
     transition: opacity var(--transition);
 }
@@ -2137,17 +2177,64 @@ body {
 }
 
 /* Color palettes picker inside note */
-.note-colors {
+.color-picker-container {
+    position: relative;
     display: flex;
-    gap: 6px;
+    align-items: center;
+}
+
+.note-colors-popup {
+    position: absolute;
+    bottom: 100%;
+    right: -6px;
+    margin-bottom: 8px;
+    background: var(--bg-card);
+    padding: 8px 10px;
+    border-radius: 8px;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border-light);
+    display: flex;
+    gap: 8px;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(4px);
+    transition: all var(--transition);
+    z-index: 30;
+}
+
+/* Triangle for popup */
+.note-colors-popup::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    right: 14px;
+    border-width: 6px;
+    border-style: solid;
+    border-color: var(--bg-card) transparent transparent transparent;
+}
+
+/* Expand hover area so mouse doesn't lose focus */
+.color-picker-container::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 0;
+    width: 32px;
+    height: 12px;
+}
+
+.color-picker-container:hover .note-colors-popup {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
 }
 
 .color-dot {
-    width: 14px;
-    height: 14px;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
     cursor: pointer;
-    border: 1px solid rgba(0, 0, 0, 0.1);
+    border: 1px solid rgba(0, 0, 0, 0.15);
     transition: transform var(--transition);
 }
 
@@ -2156,7 +2243,7 @@ body {
 }
 
 .color-dot.active {
-    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3);
+    box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.4);
 }
 
 .color-yellow {

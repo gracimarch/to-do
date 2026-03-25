@@ -32,12 +32,14 @@ export function initNotes(firestoreDb, uid) {
     if (!DOM.grid.hasAttribute('data-bound')) {
         DOM.grid.addEventListener('input', handleInput);
         DOM.grid.addEventListener('click', handleClick);
+        DOM.grid.addEventListener('mousedown', handleMousedown);
         DOM.grid.setAttribute('data-bound', 'true');
     }
     
     if (!DOM.pinnedList.hasAttribute('data-bound')) {
         DOM.pinnedList.addEventListener('input', handleInput);
         DOM.pinnedList.addEventListener('click', handleClick);
+        DOM.pinnedList.addEventListener('mousedown', handleMousedown);
         DOM.pinnedList.setAttribute('data-bound', 'true');
     }
 
@@ -111,20 +113,10 @@ function renderNotes() {
     // Render Main Notes Grid
     if (DOM.grid) {
         DOM.grid.innerHTML = notes.map(n => createNoteHTML(n)).join('');
-        
-        // Adjust textareas height
-        setTimeout(() => {
-            document.querySelectorAll('.note-content').forEach(el => {
-                el.style.height = 'auto';
-                el.style.height = (el.scrollHeight) + 'px';
-            });
-        }, 10);
     }
 }
 
 function createNoteHTML(note) {
-    const safeContent = escapeHtml(note.content || '');
-    
     // Build color swatches
     const colorSwatches = NOTE_COLORS.map(c => `
         <div class="color-dot color-${c} ${note.color === c ? 'active' : ''}" data-color="${c}" title="Cambiar a ${c}"></div>
@@ -132,12 +124,24 @@ function createNoteHTML(note) {
 
     return `
         <div class="note-card ${note.color}" data-id="${note.id}">
-            <textarea class="note-content" placeholder="Escribe algo aquí...">${safeContent}</textarea>
+            <div class="note-content" contenteditable="true" data-placeholder="Escribe algo aquí...">${note.content || ''}</div>
             <div class="note-footer">
-                <div class="note-colors">
-                    ${colorSwatches}
+                <div class="note-toolbar">
+                    <button type="button" class="tool-btn" data-command="bold" title="Negrita"><i class="fa-solid fa-bold"></i></button>
+                    <button type="button" class="tool-btn" data-command="italic" title="Cursiva"><i class="fa-solid fa-italic"></i></button>
+                    <button type="button" class="tool-btn" data-command="underline" title="Subrayado"><i class="fa-solid fa-underline"></i></button>
+                    <button type="button" class="tool-btn" data-command="strikeThrough" title="Tachado"><i class="fa-solid fa-strikethrough"></i></button>
+                    <button type="button" class="tool-btn" data-command="insertUnorderedList" title="Lista"><i class="fa-solid fa-list-ul"></i></button>
                 </div>
                 <div class="note-actions">
+                    <div class="color-picker-container">
+                        <button type="button" class="btn-note-action" title="Cambiar color">
+                            <i class="fa-solid fa-palette"></i>
+                        </button>
+                        <div class="note-colors-popup">
+                            ${colorSwatches}
+                        </div>
+                    </div>
                     <button class="btn-note-action ${note.pinned ? 'active-pin' : ''}" data-action="pin" title="${note.pinned ? 'Desfijar del inicio' : 'Fijar en inicio'}">
                         <i class="fa-solid fa-thumbtack"></i>
                     </button>
@@ -152,15 +156,11 @@ function createNoteHTML(note) {
 
 function handleInput(e) {
     if (e.target.classList.contains('note-content')) {
-        // Auto resize height
-        e.target.style.height = 'auto';
-        e.target.style.height = (e.target.scrollHeight) + 'px';
-
         const card = e.target.closest('.note-card');
         if (!card) return;
         
         const noteId = card.dataset.id;
-        const newContent = e.target.value;
+        const newContent = e.target.innerHTML;
 
         // Limitar actualización inmediata UI, pero propagar localmente
         const note = notes.find(n => n.id === noteId);
@@ -187,9 +187,32 @@ async function saveNoteContent(id, content) {
     }
 }
 
+function handleMousedown(e) {
+    const toolBtn = e.target.closest('.tool-btn');
+    if (toolBtn) {
+        // Prevenir la pérdida de foco en el editor de texto
+        e.preventDefault();
+    }
+}
+
 async function handleClick(e) {
     const actionBtn = e.target.closest('.btn-note-action');
     const colorDot = e.target.closest('.color-dot');
+    const toolBtn = e.target.closest('.tool-btn');
+    
+    if (toolBtn) {
+        const command = toolBtn.dataset.command;
+        document.execCommand(command, false, null);
+        
+        // Disparar input para asegurar guardado
+        const card = toolBtn.closest('.note-card');
+        if (card) {
+            const editor = card.querySelector('.note-content');
+            const event = new Event('input', { bubbles: true });
+            editor.dispatchEvent(event);
+        }
+        return;
+    }
     
     if (actionBtn) {
         const action = actionBtn.dataset.action;
