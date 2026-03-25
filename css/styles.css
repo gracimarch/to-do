@@ -150,7 +150,7 @@ textarea {
 
 .sidebar-footer {
     margin-top: auto;
-    padding: 20px;
+    padding: 20px 12px;
 }
 
 .motivational-quote {
@@ -905,16 +905,20 @@ body.theme-mint .top-bar {
     border-right: none;
 }
 
-.calendar-day:not(.empty) {
+.calendar-day:not(.other-month) {
     cursor: pointer;
 }
 
-.calendar-day:not(.empty):hover {
+.calendar-day:not(.other-month):hover {
     background: var(--primary-lighter);
 }
 
-.calendar-day.empty {
+.calendar-day.other-month {
     background: var(--bg-light);
+}
+
+.calendar-day.other-month .day-number {
+    opacity: 0.4;
 }
 
 .day-number {
@@ -1004,8 +1008,8 @@ body.theme-mint .top-bar {
 
 .cal-task-pill.priority-high {
     background-color: var(--bg-card);
-    border: 1px solid var(--danger);
-    color: var(--danger);
+    border: 1px solid var(--border-light);
+    color: var(--text-secondary);
 }
 
 .cal-task-pill.priority-high::before {
@@ -1122,7 +1126,11 @@ body.theme-mint .top-bar {
 .calendar-day-tasks-list {
     max-height: 50vh;
     overflow-y: auto;
-    margin: 10px;
+    padding: 0 24px;
+    margin: 10px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
 }
 
 .calendar-day-tasks-list::-webkit-scrollbar {
@@ -1166,12 +1174,12 @@ body.theme-mint .top-bar {
 .tasks-list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 16px;
 }
 
 .task-item {
     display: flex;
-    align-items: flex-start;
+    align-items: center;
     gap: 14px;
     padding: 16px 18px;
     background: var(--bg-card);
@@ -1255,7 +1263,6 @@ body.theme-mint .top-bar {
     justify-content: center;
     cursor: pointer;
     transition: all var(--transition);
-    margin-top: 1px;
     color: transparent;
     font-size: 12px;
 }
@@ -1269,6 +1276,36 @@ body.theme-mint .top-bar {
     background: var(--primary);
     border-color: var(--primary);
     color: var(--text-on-primary);
+}
+
+.task-checkbox.loading {
+    position: relative;
+    color: transparent !important;
+}
+
+.task-checkbox.loading i {
+    opacity: 0;
+}
+
+.task-checkbox.loading::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 12px;
+    height: 12px;
+    margin-left: -6px;
+    margin-top: -6px;
+    border: 2px solid rgba(0, 0, 0, 0.15);
+    border-top-color: var(--primary);
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+    box-sizing: border-box;
+}
+
+.task-item.completed .task-checkbox.loading::after {
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-top-color: #fff;
 }
 
 .task-info {
@@ -1355,8 +1392,9 @@ body.theme-mint .top-bar {
 /* Task Actions */
 .task-actions {
     display: flex;
-    gap: 4px;
+    gap: 8px; /* Slightly increased gap for better breathing room */
     flex-shrink: 0;
+    align-self: center; /* perfectly vertical centered inside the card */
     opacity: 0;
     transition: opacity var(--transition);
 }
@@ -1366,14 +1404,16 @@ body.theme-mint .top-bar {
 }
 
 .task-btn {
-    width: 32px;
-    height: 32px;
+    width: 34px;
+    height: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: var(--radius-sm);
     transition: all var(--transition);
-    font-size: 14px;
+    font-size: 15px;
+    color: var(--text-muted);
+    background: transparent;
 }
 
 .task-btn-edit:hover {
@@ -1599,7 +1639,7 @@ body {
     background: var(--bg);
     color: var(--text);
     font-size: 14px;
-    transition: all var(--transition);
+    transition: border-color var(--transition), box-shadow var(--transition), background-color var(--transition);
     outline: none;
 }
 
@@ -1629,13 +1669,7 @@ body {
     border: 2px solid rgba(255, 255, 255, 0.3);
     border-top-color: #fff;
     border-radius: 50%;
-    animation: btn-spin 0.8s linear infinite;
-}
-
-@keyframes btn-spin {
-    to {
-        transform: rotate(360deg);
-    }
+    animation: spin 0.8s linear infinite;
 }
 
 .form-textarea {
@@ -1859,7 +1893,7 @@ body {
 .sidebar-settings-btn {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     width: 100%;
     padding: 10px 16px;
     border-radius: var(--radius-md);
@@ -2322,7 +2356,7 @@ body {
 .sidebar-logout {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
     width: 100%;
     padding: 10px 16px;
     border-radius: var(--radius-md);

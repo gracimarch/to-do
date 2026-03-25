@@ -36,7 +36,8 @@ onAuthStateChanged(auth, async (user) => {
 
         // Obtener datos del usuario desde Firestore
         let userName = 'Usuario';
-        let userTheme = 'theme-green';
+        let userTheme = 'theme-blue';
+        let userStartWeek = 'sunday';
         try {
             const userDocRef = doc(db, 'usuarios', user.uid);
             const userDocSnap = await getDoc(userDocRef);
@@ -44,7 +45,8 @@ onAuthStateChanged(auth, async (user) => {
             if (userDocSnap.exists()) {
                 const userData = userDocSnap.data();
                 userName = userData.nombre || 'Usuario';
-                userTheme = userData.tema || 'theme-green';
+                userTheme = userData.tema || 'theme-blue';
+                userStartWeek = userData.inicioSemana || 'sunday';
             } else {
                 // Usuario nuevo sin documento → crear con valores por defecto
                 const namePart = user.email.split('@')[0];
@@ -54,7 +56,7 @@ onAuthStateChanged(auth, async (user) => {
                 await setDoc(userDocRef, {
                     nombre: userName,
                     email: user.email,
-                    tema: 'theme-green'
+                    tema: 'theme-blue'
                 });
             }
         } catch (error) {
@@ -67,7 +69,7 @@ onAuthStateChanged(auth, async (user) => {
         }
 
         if (typeof window.initApp === 'function') {
-            window.initApp(db, user.uid, userName, user.email, userTheme);
+            window.initApp(db, user.uid, userName, user.email, userTheme, userStartWeek);
         }
         try {
             initPomodoro(db, user.uid);

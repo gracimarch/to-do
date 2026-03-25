@@ -34,7 +34,7 @@
     <!-- ===== GLOBAL LOADER ===== -->
     <div id="global-loader" class="global-loader">
         <div class="loader-spinner"></div>
-        <p class="loader-text">Cargando EstudioPlan...</p>
+        <p class="loader-text">Cargando...</p>
     </div>
 
     <!-- ===== SIDEBAR ===== -->
@@ -44,7 +44,8 @@
                 <span class="logo-icon"><i class="fa-solid fa-book"></i></span>
                 <span class="logo-text">To Do</span>
             </div>
-            <button class="sidebar-toggle-collapse" id="sidebar-toggle-collapse" aria-label="Minimizar menú" title="Minimizar menú">
+            <button class="sidebar-toggle-collapse" id="sidebar-toggle-collapse" aria-label="Minimizar menú"
+                title="Minimizar menú">
                 <i class="fa-solid fa-angles-left"></i>
             </button>
             <button class="sidebar-close" id="sidebar-close" aria-label="Cerrar menú">✕</button>
@@ -252,9 +253,10 @@
                     <h2 class="notes-title">Notas Rápidas</h2>
                     <p class="notes-subtitle">Tu espacio libre para ideas, recordatorios y lo que necesites.</p>
                 </div>
-                <button class="btn btn-save" id="btn-add-note" style="padding: 10px 20px;"><i class="fa-solid fa-plus"></i> Nueva nota</button>
+                <button class="btn btn-save" id="btn-add-note" style="padding: 10px 20px;"><i
+                        class="fa-solid fa-plus"></i> Nueva nota</button>
             </div>
-            
+
             <div class="notes-grid" id="notes-grid">
                 <!-- Notes will render here -->
             </div>
@@ -359,7 +361,8 @@
                     <div class="prefs-section-title">Información personal</div>
                     <div class="form-group">
                         <label for="pref-name" class="form-label">Nombre</label>
-                        <input type="text" id="pref-name" class="form-input" placeholder="Tu nombre" maxlength="30" autocomplete="off">
+                        <input type="text" id="pref-name" class="form-input" placeholder="Tu nombre" maxlength="30"
+                            autocomplete="off">
                     </div>
                     <div class="form-group" style="margin-top: 14px;">
                         <label class="form-label">Email</label>
@@ -367,18 +370,30 @@
                     </div>
                 </div>
 
+                <!-- Preferences -->
+                <div class="prefs-section">
+                    <div class="prefs-section-title">Preferencias</div>
+                    <div class="form-group">
+                        <label for="pref-start-week" class="form-label">Inicio de la semana</label>
+                        <select id="pref-start-week" class="form-select">
+                            <option value="sunday">Domingo</option>
+                            <option value="monday">Lunes</option>
+                        </select>
+                    </div>
+                </div>
+
                 <!-- Theme Picker -->
                 <div class="prefs-section">
                     <div class="prefs-section-title">Tema de la app</div>
                     <div class="theme-picker" id="theme-picker">
-                        <button class="theme-swatch active" data-theme="theme-green" type="button">
+                        <button class="theme-swatch" data-theme="theme-green" type="button">
                             <div class="swatch-colors">
                                 <span class="swatch-color" style="background: #4a7c6f;"></span>
                                 <span class="swatch-color" style="background: #6aaa97;"></span>
                             </div>
                             <span class="swatch-label">Verde</span>
                         </button>
-                        <button class="theme-swatch" data-theme="theme-blue" type="button">
+                        <button class="theme-swatch active" data-theme="theme-blue" type="button">
                             <div class="swatch-colors">
                                 <span class="swatch-color" style="background: #4a7cb2;"></span>
                                 <span class="swatch-color" style="background: #6a9fd4;"></span>

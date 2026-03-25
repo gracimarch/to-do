@@ -7,6 +7,7 @@
 let currentDate = new Date(); // Fecha que determina mes y año expuesto
 let today = new Date();       // Fecha actual real
 let allTasks = [];
+let weekStart = 'sunday';
 let reRenderTasksCallback = null;
 let updateDependenciesCallback = null;
 
@@ -26,8 +27,9 @@ const DOM_CALENDAR = {
 // ==========================================
 // 1. INICIALIZACIÓN
 // ==========================================
-export function initCalendar(tasks, callbacks) {
+export function initCalendar(tasks, callbacks, startOfWeek = 'sunday') {
     allTasks = tasks;
+    weekStart = startOfWeek;
     if (callbacks) {
         reRenderTasksCallback = callbacks.onTasksUpdated || null;
         updateDependenciesCallback = callbacks.onNeedsContextUpdate || null;
@@ -48,8 +50,11 @@ export function initCalendar(tasks, callbacks) {
 }
 
 // Para actualizar la data externa sin recargar 
-export function updateCalendarTasks(tasks) {
+export function updateCalendarTasks(tasks, startOfWeek = null) {
     allTasks = tasks;
+    if (startOfWeek) {
+        weekStart = startOfWeek;
+    }
     renderCalendar(); // Re-render de la vista de calendario
 }
 
@@ -142,21 +147,39 @@ function renderCalendar() {
     const year = currentDate.getFullYear();
     const month = currentDate.getMonth();
 
-    const firstDayIndex = new Date(year, month, 1).getDay(); // 0(Dom) a 6(Sab)
+    let firstDayIndex = new Date(year, month, 1).getDay(); // 0(Dom) a 6(Sab)
+    if (weekStart === 'monday') {
+        firstDayIndex = firstDayIndex === 0 ? 6 : firstDayIndex - 1;
+    }
+    
     const lastDateObj = new Date(year, month + 1, 0);
     const lastDate = lastDateObj.getDate();
 
     // Cabecera
     document.getElementById('calendar-month-year').textContent = `${MONTH_NAMES[month]} ${year}`;
 
+    // Update days header based on weekStart
+    const dayNamesArray = weekStart === 'monday'
+        ? ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
+        : ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+    
+    const weekdaysContainer = document.querySelector('.calendar-weekdays');
+    if (weekdaysContainer) {
+        weekdaysContainer.innerHTML = dayNamesArray.map(day => `<div class="weekday">${day}</div>`).join('');
+    }
+
     const daysContainer = document.getElementById('calendar-days');
     if (!daysContainer) return;
 
     let daysHTML = '';
 
-    // Espacios vacíos del inicio del mes
-    for (let x = 0; x < firstDayIndex; x++) {
-        daysHTML += `<div class="calendar-day empty"></div>`;
+    // Días del mes anterior (espacios grises)
+    const prevMonthLastDateObj = new Date(year, month, 0);
+    const prevMonthLastDate = prevMonthLastDateObj.getDate();
+
+    for (let x = firstDayIndex; x > 0; x--) {
+        const pDate = prevMonthLastDate - x + 1;
+        daysHTML += `<div class="calendar-day other-month"><span class="day-number">${pDate}</span></div>`;
     }
 
     // Días del mes
@@ -212,11 +235,18 @@ function renderCalendar() {
         `;
     }
 
+    const totalCells = firstDayIndex + lastDate;
+    const remainingCells = totalCells % 7 === 0 ? 0 : 7 - (totalCells % 7);
+
+    // Días del mes siguiente
+    for (let j = 1; j <= remainingCells; j++) {
+        daysHTML += `<div class="calendar-day other-month"><span class="day-number">${j}</span></div>`;
+    }
+
     daysContainer.innerHTML = daysHTML;
 
-    // Listeners interactivos a cada día con tareas (o incluso vacíos si queremos añadir)
     document.querySelectorAll('.calendar-day').forEach(dayEl => {
-        if (!dayEl.classList.contains('empty')) {
+        if (!dayEl.classList.contains('other-month')) {
             dayEl.addEventListener('click', () => {
                 openDayModal(dayEl.dataset.date);
             });
@@ -411,6 +441,8 @@ function renderDayModalTasks() {
     taskListDiv.querySelectorAll('.cal-modal-checkbox').forEach(chk => {
         chk.addEventListener('click', async () => {
             const taskId = chk.dataset.id;
+            chk.classList.add('loading');
+            chk.style.pointerEvents = 'none';
             if (updateDependenciesCallback && updateDependenciesCallback.toggleTask) {
                 await updateDependenciesCallback.toggleTask(taskId);
                 // The toggle task will update `allTasks` and call `updateCalendarTasks()` from app.js

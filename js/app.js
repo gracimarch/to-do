@@ -103,6 +103,7 @@ const DOM = {
     prefsModalClose: $('#preferences-modal-close'),
     prefName: $('#pref-name'),
     prefEmail: $('#pref-email'),
+    prefStartWeek: $('#pref-start-week'),
     themePicker: $('#theme-picker'),
     btnPrefsCancel: $('#btn-prefs-cancel'),
     btnPrefsSave: $('#btn-prefs-save'),
@@ -117,8 +118,9 @@ let taskToDelete = null;
 let calendarMethods = null;
 
 // Current theme and user email
-let currentTheme = 'theme-green';
+let currentTheme = 'theme-blue';
 let currentUserEmail = '';
+let currentStartOfWeek = 'sunday';
 
 // ===== THEME SYSTEM =====
 
@@ -133,7 +135,7 @@ const VALID_THEMES = [
  * @param {string} themeId - ID del tema (ej: 'theme-blue')
  */
 function applyTheme(themeId) {
-    if (!VALID_THEMES.includes(themeId)) themeId = 'theme-green';
+    if (!VALID_THEMES.includes(themeId)) themeId = 'theme-blue';
     
     // Quitar todos los temas
     VALID_THEMES.forEach(t => document.body.classList.remove(t));
@@ -210,12 +212,19 @@ function getTomorrow() {
     return getLocalISODate(d);
 }
 
-/** Get end of week (Sunday) as YYYY-MM-DD */
+/** Get end of week as YYYY-MM-DD */
 function getEndOfWeek() {
     const d = new Date();
-    // En Argentina, la semana termina en Domingo (7). En JS, Domingo es 0.
-    const day = d.getDay() === 0 ? 7 : d.getDay();
-    const diff = 7 - day;
+    const day = d.getDay(); // 0 (Dom) to 6 (Sab)
+    let diff = 0;
+    
+    if (currentStartOfWeek === 'monday') {
+        const currentDay = day === 0 ? 7 : day;
+        diff = 7 - currentDay;
+    } else {
+        diff = 6 - day; // week ends on Saturday
+    }
+    
     d.setDate(d.getDate() + diff);
     return getLocalISODate(d);
 }
@@ -537,6 +546,7 @@ function openPreferencesModal() {
     // Llenar datos actuales
     DOM.prefName.value = currentUserName || '';
     DOM.prefEmail.textContent = currentUserEmail || '—';
+    DOM.prefStartWeek.value = currentStartOfWeek;
     updateThemePickerUI(currentTheme);
     
     showModal(DOM.prefsModalOverlay);
@@ -559,17 +569,27 @@ async function savePreferences() {
     // Obtener el tema seleccionado del picker
     const activeSwatch = DOM.themePicker.querySelector('.theme-swatch.active');
     const newTheme = activeSwatch ? activeSwatch.dataset.theme : currentTheme;
+    const newStartOfWeek = DOM.prefStartWeek.value;
     
     try {
         const fs = await loadFirestore();
         await fs.updateDoc(fs.doc(db, 'usuarios', currentUserId), {
             nombre: newName,
             tema: newTheme,
+            inicioSemana: newStartOfWeek,
         });
         
         // Actualizar estado local
         currentUserName = newName;
+        currentStartOfWeek = newStartOfWeek;
         applyTheme(newTheme);
+        
+        // Actualizar vistas que dependen de estos datos
+        if (calendarMethods) {
+            calendarMethods.updateCalendarTasks(tasks, currentStartOfWeek);
+        }
+        renderTasks(); // getEndOfWeek can change task list view
+        updatePageInfo();
         
         // Actualizar la UI del saludo
         updateGreeting();
@@ -819,7 +839,17 @@ function initEventListeners() {
         const deleteBtn = e.target.closest('.task-btn-delete');
 
         if (checkbox) {
+            checkbox.classList.add('loading');
+            checkbox.style.pointerEvents = 'none';
+            
             const task = await toggleTask(checkbox.dataset.id);
+            
+            // Clean up strictly in case the update fails and DOM isn't rebuilt
+            checkbox.classList.remove('loading');
+            checkbox.style.pointerEvents = '';
+
+            // We should only show toast if it successfully toggled to completed, 
+            // the toggleTask doesn't return strongly typed success but if renderAll succeeds it's fine.
             if (task && task.completed) {
                 showToast('¡Tarea completada!', '<i class="fa-solid fa-check"></i>');
             }
@@ -879,11 +909,12 @@ function initEventListeners() {
  * @param {string} userId - UID del usuario autenticado
  * @param {string} userName - Nombre del usuario a mostrar
  */
-window.initApp = async function (firestore, userId, userName, userEmail, userTheme) {
+window.initApp = async function (firestore, userId, userName, userEmail, userTheme, userStartWeek) {
     db = firestore;
     currentUserId = userId;
     currentUserName = userName || 'Usuario';
     currentUserEmail = userEmail || '';
+    currentStartOfWeek = userStartWeek || 'sunday';
     
     // Aplicar tema del usuario (desde Firestore)
     if (userTheme) {
@@ -911,7 +942,7 @@ window.initApp = async function (firestore, userId, userName, userEmail, userThe
                 },
                 toggleTask: toggleTask
             }
-        });
+        }, currentStartOfWeek);
     } catch (e) {
         console.error("Error loading calendar: ", e);
     }
