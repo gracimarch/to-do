@@ -192,25 +192,32 @@ function formatDate(dateStr) {
     });
 }
 
+/** Get local YYYY-MM-DD accurately avoiding UTC offset shifts */
+function getLocalISODate(d) {
+    const offset = d.getTimezoneOffset() * 60000;
+    return new Date(d.getTime() - offset).toISOString().split('T')[0];
+}
+
 /** Get today as YYYY-MM-DD */
 function getToday() {
-    return new Date().toISOString().split('T')[0];
+    return getLocalISODate(new Date());
 }
 
 /** Get tomorrow as YYYY-MM-DD */
 function getTomorrow() {
     const d = new Date();
     d.setDate(d.getDate() + 1);
-    return d.toISOString().split('T')[0];
+    return getLocalISODate(d);
 }
 
 /** Get end of week (Sunday) as YYYY-MM-DD */
 function getEndOfWeek() {
     const d = new Date();
-    const day = d.getDay();
+    // En Argentina, la semana termina en Domingo (7). En JS, Domingo es 0.
+    const day = d.getDay() === 0 ? 7 : d.getDay();
     const diff = 7 - day;
     d.setDate(d.getDate() + diff);
-    return d.toISOString().split('T')[0];
+    return getLocalISODate(d);
 }
 
 /** Check if a date is before today */
