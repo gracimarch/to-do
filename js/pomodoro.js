@@ -31,6 +31,7 @@ let timeLeft = settings.focus * 60;
 let isRunning = false;
 let intervalId = null;
 let completedCycles = 0;
+let targetTime = null;
 
 function savePomodoroState() {
     localStorage.setItem('todo-pomodoro-state', JSON.stringify({
@@ -101,6 +102,9 @@ function switchMode() {
         mode = 'focus';
         timeLeft = settings.focus * 60;
     }
+    if (isRunning) {
+        targetTime = Date.now() + (timeLeft * 1000);
+    }
     updateUI();
 }
 
@@ -108,11 +112,14 @@ function toggleTimer() {
     if (isRunning) {
         clearInterval(intervalId);
         isRunning = false;
+        targetTime = null;
     } else {
         isRunning = true;
+        targetTime = Date.now() + (timeLeft * 1000);
         intervalId = setInterval(() => {
-            timeLeft--;
-            if (timeLeft < 0) {
+            const now = Date.now();
+            timeLeft = Math.max(0, Math.round((targetTime - now) / 1000));
+            if (timeLeft <= 0) {
                 switchMode();
             } else {
                 updateUI();
@@ -126,6 +133,7 @@ function resetTimer() {
     if (isRunning) {
         clearInterval(intervalId);
         isRunning = false;
+        targetTime = null;
     }
     timeLeft = mode === 'focus' ? settings.focus * 60 : settings.break * 60;
     updateUI();
@@ -224,28 +232,8 @@ export async function initPomodoro(firestoreDb, uid) {
             completedCycles = savedState.completedCycles || 0;
             DOM.count.textContent = completedCycles;
             
-            if (savedState.isRunning) {
-                const elapsedSeconds = Math.floor((Date.now() - savedState.lastTick) / 1000);
-                timeLeft = savedState.timeLeft - elapsedSeconds;
-                
-                if (timeLeft <= 0) {
-                    timeLeft = 0;
-                    isRunning = false;
-                } else {
-                    isRunning = true;
-                    intervalId = setInterval(() => {
-                        timeLeft--;
-                        if (timeLeft < 0) {
-                            switchMode();
-                        } else {
-                            updateUI();
-                        }
-                    }, 1000);
-                }
-            } else {
-                timeLeft = savedState.timeLeft;
-                isRunning = false;
-            }
+            timeLeft = savedState.timeLeft;
+            isRunning = false;
             updateUI();
         } else {
             resetTimer();
