@@ -10,11 +10,12 @@ const DOM = {
     toggleText: document.getElementById('pomo-toggle-text'),
     btnReset: document.getElementById('btn-pomodoro-reset'),
     count: document.getElementById('pomodoro-count'),
-    
+
     btnSettings: document.getElementById('btn-pomodoro-settings'),
     modalOverlay: document.getElementById('pomodoro-modal-overlay'),
     modalClose: document.getElementById('pomodoro-modal-close'),
     btnCancel: document.getElementById('btn-pomodoro-cancel'),
+    btnSave: document.getElementById('btn-pomodoro-save'),
     form: document.getElementById('pomodoro-form'),
     focusInput: document.getElementById('pomo-focus-input'),
     breakInput: document.getElementById('pomo-break-input')
@@ -26,7 +27,7 @@ let settings = {
     focus: 25,
     break: 5
 };
-let mode = 'focus'; 
+let mode = 'focus';
 let timeLeft = settings.focus * 60;
 let isRunning = false;
 let intervalId = null;
@@ -43,7 +44,7 @@ function savePomodoroState() {
     }));
 }
 
-const CIRCUMFERENCE = 452.39; 
+const CIRCUMFERENCE = 452.39;
 
 // Sweet notification chime
 const notificationSound = new Audio('https://assets.mixkit.co/active_storage/sfx/2869/2869-preview.mp3');
@@ -92,7 +93,7 @@ function updateUI() {
 
 function switchMode() {
     notificationSound.play().catch(e => console.log('Audio autoplay permit pending:', e));
-    
+
     if (mode === 'focus') {
         completedCycles++;
         DOM.count.textContent = completedCycles;
@@ -108,6 +109,23 @@ function switchMode() {
     updateUI();
 }
 
+// Recalcula el tiempo real basándose en targetTime.
+// Se llama al volver a la pestaña o en cada tick del intervalo.
+function syncTimeFromTarget() {
+    if (!isRunning || targetTime === null) return;
+
+    const now = Date.now();
+    const remaining = Math.max(0, Math.round((targetTime - now) / 1000));
+
+    if (remaining <= 0) {
+        timeLeft = 0;
+        switchMode();
+    } else {
+        timeLeft = remaining;
+        updateUI();
+    }
+}
+
 function toggleTimer() {
     if (isRunning) {
         clearInterval(intervalId);
@@ -116,15 +134,11 @@ function toggleTimer() {
     } else {
         isRunning = true;
         targetTime = Date.now() + (timeLeft * 1000);
+        // Usamos 500ms para que la UI se resincronice rápido al volver a la pestaña
         intervalId = setInterval(() => {
-            const now = Date.now();
-            timeLeft = Math.max(0, Math.round((targetTime - now) / 1000));
-            if (timeLeft <= 0) {
-                switchMode();
-            } else {
-                updateUI();
-            }
-        }, 1000);
+            if (!isRunning) return;
+            syncTimeFromTarget();
+        }, 500);
     }
     updateUI();
 }
@@ -154,23 +168,36 @@ async function saveSettings(e) {
     if (e) e.preventDefault();
     const newFocus = parseInt(DOM.focusInput.value, 10);
     const newBreak = parseInt(DOM.breakInput.value, 10);
-    
+
     if (newFocus > 0 && newBreak > 0) {
-        settings.focus = newFocus;
-        settings.break = newBreak;
-        
-        // Push settings to Firestore if logged in
-        if (db && userId) {
-            try {
+        DOM.btnSave.classList.add('loading');
+        DOM.btnSave.disabled = true;
+
+        try {
+            settings.focus = newFocus;
+            settings.break = newBreak;
+
+            // Push settings to Firestore if logged in
+            if (db && userId) {
                 const userRef = doc(db, 'usuarios', userId);
                 await updateDoc(userRef, { pomodoroSettings: settings });
-            } catch (err) {
-                console.error("Could not sync pomodoro config:", err);
             }
+
+            resetTimer();
+            closeSettings();
+
+            if (window.showToast) {
+                window.showToast('Tiempos actualizados', '<i class="fa-solid fa-check"></i>');
+            }
+        } catch (err) {
+            console.error("Could not sync pomodoro config:", err);
+            if (window.showToast) {
+                window.showToast('Error al guardar tiempos', '<i class="fa-solid fa-circle-xmark"></i>');
+            }
+        } finally {
+            DOM.btnSave.classList.remove('loading');
+            DOM.btnSave.disabled = false;
         }
-        
-        resetTimer(); 
-        closeSettings();
     }
 }
 
@@ -179,31 +206,41 @@ export async function initPomodoro(firestoreDb, uid) {
     console.log("[Pomodoro] Initialization started for user:", uid);
     db = firestoreDb;
     userId = uid;
-    
+
     // Check if DOM elements were found
     if (!DOM.btnToggle) {
         console.error("[Pomodoro] DOM elements not found! Are IDs correct?");
         return;
     }
-    
+
     if (!DOM.btnToggle.hasAttribute('data-bound')) {
         console.log("[Pomodoro] Binding event listeners...");
         DOM.btnToggle.setAttribute('data-bound', 'true');
-        
+
         DOM.btnToggle.addEventListener('click', toggleTimer);
         DOM.btnReset.addEventListener('click', resetTimer);
         DOM.btnSettings.addEventListener('click', openSettings);
         DOM.modalClose.addEventListener('click', closeSettings);
         DOM.btnCancel.addEventListener('click', closeSettings);
         DOM.form.addEventListener('submit', saveSettings);
-        
+
         DOM.modalOverlay.addEventListener('click', (e) => {
             if (e.target === DOM.modalOverlay) closeSettings();
         });
+
+        // -------------------------------------------------------
+        // FIX: Page Visibility API
+        // -------------------------------------------------------
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible' && isRunning) {
+                syncTimeFromTarget();
+            }
+        });
+
     } else {
         console.log("[Pomodoro] Event listeners already bound.");
     }
-    
+
     if (db && userId) {
         try {
             const userRef = doc(db, 'usuarios', userId);
@@ -222,7 +259,7 @@ export async function initPomodoro(firestoreDb, uid) {
             console.warn("[Pomodoro] Could not retrieve config from cloud:", e);
         }
     }
-    
+
     // Restaurar el estado local del temporizador
     try {
         const savedStateStr = localStorage.getItem('todo-pomodoro-state');
@@ -231,7 +268,7 @@ export async function initPomodoro(firestoreDb, uid) {
             mode = savedState.mode || 'focus';
             completedCycles = savedState.completedCycles || 0;
             DOM.count.textContent = completedCycles;
-            
+
             timeLeft = savedState.timeLeft;
             isRunning = false;
             updateUI();
@@ -242,7 +279,7 @@ export async function initPomodoro(firestoreDb, uid) {
         console.warn("[Pomodoro] Could not load saved local state:", e);
         resetTimer();
     }
-    
+
     console.log("[Pomodoro] Initialization complete.");
 }
 

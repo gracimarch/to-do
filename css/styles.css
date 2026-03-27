@@ -1392,9 +1392,11 @@ body.theme-mint .top-bar {
 /* Task Actions */
 .task-actions {
     display: flex;
-    gap: 8px; /* Slightly increased gap for better breathing room */
+    gap: 8px;
+    /* Slightly increased gap for better breathing room */
     flex-shrink: 0;
-    align-self: center; /* perfectly vertical centered inside the card */
+    align-self: center;
+    /* perfectly vertical centered inside the card */
     opacity: 0;
     transition: opacity var(--transition);
 }
@@ -2165,7 +2167,7 @@ body {
     align-items: center;
     margin-top: auto;
     padding-top: 8px;
-    border-top: 1px rgba(0,0,0,0.06) dashed;
+    border-top: 1px rgba(0, 0, 0, 0.06) dashed;
     opacity: 0;
     transition: opacity var(--transition);
 }

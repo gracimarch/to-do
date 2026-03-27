@@ -1,6 +1,6 @@
 /* ====================================================
-   EstudioPlan · App Logic
-   Aplicación de organización de estudio para Marti
+   To-Do · App Logic
+   Aplicación de organización de estudio
    Usa Firestore para persistencia de tareas por usuario
    ==================================================== */
 
@@ -136,17 +136,17 @@ const VALID_THEMES = [
  */
 function applyTheme(themeId) {
     if (!VALID_THEMES.includes(themeId)) themeId = 'theme-blue';
-    
+
     // Quitar todos los temas
     VALID_THEMES.forEach(t => document.body.classList.remove(t));
-    
+
     // Aplicar el nuevo tema
     document.body.classList.add(themeId);
     currentTheme = themeId;
-    
+
     // Guardar en localStorage para carga rápida
     localStorage.setItem('todo-theme', themeId);
-    
+
     // Actualizar swatches activos en el picker
     updateThemePickerUI(themeId);
 }
@@ -165,7 +165,7 @@ function updateThemePickerUI(themeId) {
     if (savedTheme && VALID_THEMES.includes(savedTheme)) {
         document.body.classList.add(savedTheme);
     }
-    
+
     // Aplicar estado de la barra lateral (colapsada/abierta)
     if (localStorage.getItem('sidebar-collapsed') === 'true') {
         document.body.classList.add('sidebar-collapsed');
@@ -217,14 +217,14 @@ function getEndOfWeek() {
     const d = new Date();
     const day = d.getDay(); // 0 (Dom) to 6 (Sab)
     let diff = 0;
-    
+
     if (currentStartOfWeek === 'monday') {
         const currentDay = day === 0 ? 7 : day;
         diff = 7 - currentDay;
     } else {
         diff = 6 - day; // week ends on Saturday
     }
-    
+
     d.setDate(d.getDate() + diff);
     return getLocalISODate(d);
 }
@@ -548,7 +548,7 @@ function openPreferencesModal() {
     DOM.prefEmail.textContent = currentUserEmail || '—';
     DOM.prefStartWeek.value = currentStartOfWeek;
     updateThemePickerUI(currentTheme);
-    
+
     showModal(DOM.prefsModalOverlay);
     closeSidebar();
     setTimeout(() => DOM.prefName.focus(), 200);
@@ -560,17 +560,17 @@ function closePreferencesModal() {
 
 async function savePreferences() {
     if (!db || !currentUserId) return;
-    
+
     DOM.btnPrefsSave.classList.add('loading');
     DOM.btnPrefsSave.disabled = true;
-    
+
     const newName = DOM.prefName.value.trim() || 'Usuario';
-    
+
     // Obtener el tema seleccionado del picker
     const activeSwatch = DOM.themePicker.querySelector('.theme-swatch.active');
     const newTheme = activeSwatch ? activeSwatch.dataset.theme : currentTheme;
     const newStartOfWeek = DOM.prefStartWeek.value;
-    
+
     try {
         const fs = await loadFirestore();
         await fs.updateDoc(fs.doc(db, 'usuarios', currentUserId), {
@@ -578,22 +578,22 @@ async function savePreferences() {
             tema: newTheme,
             inicioSemana: newStartOfWeek,
         });
-        
+
         // Actualizar estado local
         currentUserName = newName;
         currentStartOfWeek = newStartOfWeek;
         applyTheme(newTheme);
-        
+
         // Actualizar vistas que dependen de estos datos
         if (calendarMethods) {
             calendarMethods.updateCalendarTasks(tasks, currentStartOfWeek);
         }
         renderTasks(); // getEndOfWeek can change task list view
         updatePageInfo();
-        
+
         // Actualizar la UI del saludo
         updateGreeting();
-        
+
         closePreferencesModal();
         showToast('Preferencias guardadas', '<i class="fa-solid fa-check"></i>');
     } catch (error) {
@@ -677,7 +677,7 @@ function showToast(message, icon = '<i class="fa-solid fa-check-circle"></i>') {
 function setView(view) {
     currentView = view;
     currentFilter = 'all';
-    
+
     localStorage.setItem('todo-view', view);
 
     // Update active nav
@@ -841,9 +841,9 @@ function initEventListeners() {
         if (checkbox) {
             checkbox.classList.add('loading');
             checkbox.style.pointerEvents = 'none';
-            
+
             const task = await toggleTask(checkbox.dataset.id);
-            
+
             // Clean up strictly in case the update fails and DOM isn't rebuilt
             checkbox.classList.remove('loading');
             checkbox.style.pointerEvents = '';
@@ -915,7 +915,7 @@ window.initApp = async function (firestore, userId, userName, userEmail, userThe
     currentUserName = userName || 'Usuario';
     currentUserEmail = userEmail || '';
     currentStartOfWeek = userStartWeek || 'sunday';
-    
+
     // Aplicar tema del usuario (desde Firestore)
     if (userTheme) {
         applyTheme(userTheme);
@@ -946,7 +946,7 @@ window.initApp = async function (firestore, userId, userName, userEmail, userThe
     } catch (e) {
         console.error("Error loading calendar: ", e);
     }
-    
+
     // Iniciar Módulo de Notas
     try {
         const notesObj = await import('./notes.js');
@@ -954,7 +954,7 @@ window.initApp = async function (firestore, userId, userName, userEmail, userThe
     } catch (e) {
         console.error("Error loading notes: ", e);
     }
-    
+
     // Restaurar vista previa almacenada o usar 'today'
     const savedView = localStorage.getItem('todo-view') || 'today';
     setView(savedView);
@@ -976,8 +976,8 @@ window.clearApp = function () {
     currentUserId = null;
     db = null;
     currentUserEmail = '';
-    
-    import('./notes.js').then(n => n.clearNotes()).catch(e => {});
+
+    import('./notes.js').then(n => n.clearNotes()).catch(e => { });
 };
 
 // Exponer applyTheme globalmente para auth.js

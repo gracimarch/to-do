@@ -27,7 +27,7 @@ export function initNotes(firestoreDb, uid) {
         DOM.btnAdd.addEventListener('click', createNote);
         DOM.btnAdd.setAttribute('data-bound', 'true');
     }
-    
+
     // Listen to updates from DOM
     if (!DOM.grid.hasAttribute('data-bound')) {
         DOM.grid.addEventListener('input', handleInput);
@@ -35,7 +35,7 @@ export function initNotes(firestoreDb, uid) {
         DOM.grid.addEventListener('mousedown', handleMousedown);
         DOM.grid.setAttribute('data-bound', 'true');
     }
-    
+
     if (!DOM.pinnedList.hasAttribute('data-bound')) {
         DOM.pinnedList.addEventListener('input', handleInput);
         DOM.pinnedList.addEventListener('click', handleClick);
@@ -51,19 +51,19 @@ function loadNotes() {
 
     const notesRef = collection(db, "notas");
     const q = query(
-        notesRef, 
+        notesRef,
         where("userId", "==", userId)
     );
 
     // Sync in real time
     if (unsubscribe) unsubscribe();
-    
+
     unsubscribe = onSnapshot(q, (snapshot) => {
         notes = [];
         snapshot.forEach((docSnap) => {
             notes.push({ id: docSnap.id, ...docSnap.data() });
         });
-        
+
         // Sort by creation internally
         notes.sort((a, b) => {
             const timeA = a.createdAt ? a.createdAt.toMillis() : 0;
@@ -98,7 +98,7 @@ async function createNote() {
 
 function renderNotes() {
     const pinnedNotes = notes.filter(n => n.pinned);
-    
+
     // Render Dashboard Pinned Notes
     if (DOM.pinnedContainer && DOM.pinnedList) {
         if (pinnedNotes.length > 0) {
@@ -158,7 +158,7 @@ function handleInput(e) {
     if (e.target.classList.contains('note-content')) {
         const card = e.target.closest('.note-card');
         if (!card) return;
-        
+
         const noteId = card.dataset.id;
         const newContent = e.target.innerHTML;
 
@@ -170,7 +170,7 @@ function handleInput(e) {
         if (saveTimeouts[noteId]) {
             clearTimeout(saveTimeouts[noteId]);
         }
-        
+
         saveTimeouts[noteId] = setTimeout(() => {
             saveNoteContent(noteId, newContent);
         }, 800);
@@ -199,11 +199,11 @@ async function handleClick(e) {
     const actionBtn = e.target.closest('.btn-note-action');
     const colorDot = e.target.closest('.color-dot');
     const toolBtn = e.target.closest('.tool-btn');
-    
+
     if (toolBtn) {
         const command = toolBtn.dataset.command;
         document.execCommand(command, false, null);
-        
+
         // Disparar input para asegurar guardado
         const card = toolBtn.closest('.note-card');
         if (card) {
@@ -213,25 +213,25 @@ async function handleClick(e) {
         }
         return;
     }
-    
+
     if (actionBtn) {
         const action = actionBtn.dataset.action;
         const card = actionBtn.closest('.note-card');
         const noteId = card.dataset.id;
         const note = notes.find(n => n.id === noteId);
-        
+
         if (action === 'delete') {
             await deleteDoc(doc(db, "notas", noteId));
         } else if (action === 'pin' && note) {
             await updateDoc(doc(db, "notas", noteId), { pinned: !note.pinned });
         }
     }
-    
+
     if (colorDot) {
         const card = colorDot.closest('.note-card');
         const noteId = card.dataset.id;
         const newColor = colorDot.dataset.color;
-        
+
         // Update FireStore
         await updateDoc(doc(db, "notas", noteId), { color: newColor });
     }
